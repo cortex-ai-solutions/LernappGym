@@ -11,3 +11,7 @@
 - [ ] **Römische Zahlen (seit 22.11.2026):** Mit der Lehrkraft bzw. dem Heft abgleichen, bis zu welcher Zahl geübt wird (aktuell 1–3 999) und ob nur die Schreibweise mit Subtraktion (IV, IX …) gilt. Der Lehrplan legt das nicht fest.
 - [x] **Mathe-Lehrbuch:** Cornelsen „Fundamente der Mathematik 5“ (Thüringen)
 - [ ] **Maßstab** (Lehrbuch 1.10, im Erwartungshorizont unter „Größen“ genannt) und **Zahlenstrahl** (1.5) fehlen noch als Themen
+- [ ] **Deutsch:** Lehrbuch „Deutschbuch 5“ und Arbeitsheft bestätigen (Verlag/Ausgabe). Nächste Themen aus dem Arbeitsheft wären Vorgangsbeschreibung, Meinung begründen (Brief) und Sachtext lesen – Reihenfolge mit den Eltern abstimmen
+- [ ] **Deutsch-Test:** Wann ist der Test zur Tierbeschreibung, und welches Tier kam dran? Bewertet die Lehrerin mit einem eigenen Bogen? Dann die Checkliste auf dem Lösungsblatt daran anpassen
+- [ ] **Geschichte:** Lehrbuch „Anno new 1“ (Westermann) laut Leihschein. Testtermin Steinzeit? Kommen Mittelsteinzeit oder Kupferzeit im Unterricht extra vor?
+- [ ] **Geschichte:** Lektionen 1–5 (frühere App) bei Bedarf ins Kartensystem überführen (Arbeitsblätter A–E, Katzenalbum). Bis dahin als eigene Karte verlinkt

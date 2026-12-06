@@ -1,0 +1,141 @@
+fach: deutsch
+klasse: 5
+thema: tiere-beschreiben
+titel: "Tiere beschreiben"
+icon: "🦔"
+reihenfolge: 1
+lehrplanbezug:
+  - "2.1.4 Schreiben: informieren – beschreiben; Stichpunkterstellung; Texte strukturiert und abwechslungsreich gestalten"
+  - "3.4 Schreiben, informierende Texte Kl. 5/6: Gegenstands- und Vorgangsbeschreibungen"
+verifiziert: true
+quelle: "Lehrplan Deutsch Gymnasium Thüringen 2026 (in Kraft ab 2026/27 für Kl. 5), Kap. 2.1.4 S. 21–22 und Kap. 3.4 S. 49 – siehe curriculum/deutsch.yaml. „Tier beschreiben“ steht dort nicht wörtlich; es ist eine Beschreibung im Sinne von „informieren: beschreiben“. Aufbau und Steckbrief-Kategorien wie im Unterricht (Arbeitsheft der Klasse, nicht übernommen, nur als Orientierung)."
+erklaerung: |
+  **So ist eine Tierbeschreibung aufgebaut**
+
+  | Teil | Was steht drin? |
+  |---|---|
+  | Überschrift | das Tier, gern mit einem Merkmal: „Der Igel – ein Stachelritter“ |
+  | Einleitung | Tierart und **Besonderheit** (ein Rekord oder etwas Auffälliges) |
+  | Hauptteil | **Größe und Gewicht**, dann das **Aussehen**: Körper, Fell oder Gefieder, Kopf (Augen, Ohren, Schnauze oder Schnabel) |
+  | Schluss | **weitere Informationen**: Nahrung, Lebensweise, Alter |
+
+  **Erst ordnen, dann schreiben:** Sortiere die Stichpunkte im Steckbrief:
+  **B** Besonderheit · **G** Größe und Gewicht · **A** Aussehen · **W** weitere Informationen.
+
+  **So schreibst du:**
+  - im **Präsens** (Gegenwart): Der Igel *frisst* Käfer.
+  - **sachlich**: keine eigene Meinung („süß“, „ich finde“), kein Erlebnis, keine Umgangssprache („mega“)
+  - in **ganzen Sätzen**: Aus „800 bis 1500 g schwer“ wird „Ein Igel wiegt 800 bis 1500 Gramm.“
+  - im Hauptteil vom **Ganzen zu den Einzelheiten**: erst der Körper, dann Kopf, Augen, Ohren
+  - mit **Fachwörtern**: Fell, Gefieder, Schnauze, Pfoten, Krallen, Schnabel
+  - mit **abwechslungsreichen Satzanfängen**: Der Igel … · Sein Rücken … · Am Kopf … · Außerdem …
+wissenswertes:
+  - "Ein Igel hat 6000 bis 8000 Stacheln. Das sind umgebaute Haare."
+  - "Eichhörnchen vergessen viele ihrer versteckten Nüsse. Daraus wachsen neue Bäume – das Eichhörnchen ist also auch ein Gärtner."
+  - "Störche haben kaum eine Stimme. Zur Begrüßung klappern sie laut mit dem Schnabel."
+  - "Elefanten trinken nicht durch den Rüssel. Sie saugen das Wasser hinein und spritzen es sich dann ins Maul."
+  - "Katzenaugen leuchten im Dunkeln, weil eine Schicht hinter der Netzhaut das Licht zurückwirft wie ein Spiegel."
+  - "Schon vor fast 2000 Jahren schrieb der Römer Plinius ein riesiges Buch über Tiere und Pflanzen – ein frühes Tierlexikon."
+aufgaben:
+  - id: aufbau
+    typ: zuordnung
+    frage: "Was gehört in welchen Teil der Tierbeschreibung?"
+    paare: [["Überschrift", "nennt das Tier"], ["Einleitung", "Tierart und Besonderheit"], ["Hauptteil", "Größe, Gewicht und Aussehen"], ["Schluss", "Nahrung, Lebensweise, Alter"]]
+    be: 2
+    schwierigkeit: 1
+    prioritaet: 1
+  - id: steckbrief
+    bezeichnung: "Stichpunkte im Steckbrief ordnen"
+    typ: zuordnung
+    generator: tier-steckbrief
+    nur: druck
+    be: 1
+    schwierigkeit: 1
+    prioritaet: 1
+  - id: steckbrief-web
+    bezeichnung: "Stichpunkte im Steckbrief ordnen"
+    typ: zuordnung
+    generator: tier-steckbrief
+    anzahl: 4
+    nur: web
+    be: 1
+    schwierigkeit: 1
+    prioritaet: 1
+  - id: zeitform
+    typ: multiple_choice
+    frage: "In welcher Zeitform schreibst du eine Tierbeschreibung?"
+    optionen: ["im Präsens (Gegenwart)", "im Präteritum (Vergangenheit)", "im Futur (Zukunft)", "Das ist egal."]
+    loesung: "im Präsens (Gegenwart)"
+    be: 1
+    schwierigkeit: 1
+    prioritaet: 3
+  - id: fachwort
+    typ: multiple_choice
+    frage: "Vögel haben kein Fell. Welches Fachwort ist richtig? Vögel haben …"
+    optionen: ["ein Gefieder", "Schuppen", "einen Panzer", "Stacheln"]
+    loesung: "ein Gefieder"
+    be: 1
+    schwierigkeit: 1
+    prioritaet: 2
+  - id: satz
+    bezeichnung: "Aus Stichpunkten ganze Sätze machen"
+    typ: freitext
+    generator: tier-satz
+    anzahl: 2
+    be: 2
+    schwierigkeit: 2
+    prioritaet: 1
+  - id: sachlich
+    bezeichnung: "Sachlich oder nicht?"
+    typ: richtig_falsch
+    generator: tier-sachlich
+    anzahl: 4
+    be: 1
+    schwierigkeit: 2
+    prioritaet: 1
+  - id: verb
+    bezeichnung: "Verben im Präsens"
+    typ: lueckentext
+    generator: tier-verb
+    anzahl: 2
+    be: 1
+    schwierigkeit: 2
+    prioritaet: 2
+  - id: satzanfaenge
+    typ: multiple_choice
+    frage: "Drei Sätze hintereinander beginnen schon mit „Der Igel …“. Welcher Satz passt jetzt am besten?"
+    optionen: ["Sein Rücken ist mit Stacheln bedeckt.", "Der Igel hat Stacheln auf dem Rücken.", "Und dann hat der Igel noch Stacheln.", "Der Igel, der hat Stacheln."]
+    loesung: "Sein Rücken ist mit Stacheln bedeckt."
+    be: 1
+    schwierigkeit: 2
+    prioritaet: 2
+  - id: reihenfolge
+    typ: richtig_falsch
+    frage: "Im Hauptteil beschreibst du zuerst Größe und Gewicht und danach Einzelheiten wie Augen und Ohren."
+    loesung: true
+    be: 1
+    schwierigkeit: 2
+    prioritaet: 3
+  - id: zweck
+    typ: freitext
+    frage: "Warum schreibt man eine Tierbeschreibung sachlich und genau?"
+    frage_web: "Warum schreibt man eine Tierbeschreibung sachlich und genau? Wähle die beste Erklärung."
+    optionen:
+      - "Damit sich jemand das Tier genau vorstellen kann, auch wenn er es nie gesehen hat."
+      - "Damit der Text möglichst lustig wird."
+      - "Damit alle wissen, welches Tier man am liebsten mag."
+      - "Weil Tierbeschreibungen immer sehr kurz sein müssen."
+    loesung: "Damit sich jemand das Tier genau vorstellen kann, auch wenn er es nie gesehen hat."
+    erwartung: "Wer die Beschreibung liest (z. B. im Tierlexikon), soll sich das Tier genau vorstellen und es wiedererkennen können. Dabei helfen genaue Angaben, aber keine Meinungen oder Erlebnisse."
+    zeilen: 2
+    be: 2
+    schwierigkeit: 3
+    prioritaet: 2
+  - id: aufsatz
+    bezeichnung: "Tierbeschreibung aus Stichpunkten schreiben"
+    typ: freitext
+    generator: tier-aufsatz
+    nur: druck
+    be: 10
+    schwierigkeit: 3
+    prioritaet: 1

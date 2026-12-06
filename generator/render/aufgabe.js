@@ -4,7 +4,7 @@
 const { diagramm, striche, raster, esc } = require('./svg');
 const { fmt } = require('../lib/zahlen');
 
-const FACH = { mathematik: 'Mathematik', latein: 'Latein', geschichte: 'Geschichte' };
+const FACH = { mathematik: 'Mathematik', latein: 'Latein', geschichte: 'Geschichte', deutsch: 'Deutsch' };
 
 // Cortex-Wellensymbol, graustufig für den Druck
 const WELLE = '<svg viewBox="0 0 36 16" aria-hidden="true"><path d="M1 8 C 6 -2, 11 -2, 15 8 S 24 18, 28 8 S 33 2, 35 4" fill="none" stroke="#555" stroke-width="2.4" stroke-linecap="round"/></svg>';
@@ -22,7 +22,7 @@ function antwortFeld(t, loesung, voll = false) {
 // ∎ im Text wird zum Schreibkästchen (Platzhalter, Vergleiche, Umrechnungen); bei "felder" eins je Wert
 function mitKaestchen(t, loesung) {
   const werte = Array.isArray(t.loesung) ? t.loesung : [t.loesung];
-  const klasse = t.eingabe === 'wahl' ? ' klein' : t.breit ? ' breit' : '';
+  const klasse = t.breit ? ' breit' : t.eingabe === 'wahl' ? ' klein' : '';
   let i = 0;
   return zahlenMono(t.text).replace(/∎/g, () => {
     const w = werte[i++];
@@ -35,13 +35,30 @@ function wahl(t, loesung) {
   return `<div class="wahl">${t.optionen.map((o) => `<span class="${loesung && String(o) === String(t.loesung) ? 'richtig' : ''}">${esc(o)}</span>`).join('')}</div>`;
 }
 
+function aufsatzHtml(t, loesung) {
+  const zettel = `<div class="stichzettel"><b>${esc(t.zettelTitel || 'Stichpunkte')}</b><ul>${t.stichpunkte.map((s) => `<li>${esc(s)}</li>`).join('')}</ul></div>`;
+  if (loesung) {
+    const muster = `<div class="muster"><b>Musteraufsatz</b> <span class="klein-hinweis">(eine von vielen guten Lösungen)</span><h3>${esc(t.muster.ueberschrift)}</h3>${t.muster.absaetze.map((p) => `<p>${esc(p)}</p>`).join('')}</div>`;
+    const liste = `<table class="checkliste"><tr><th>Darauf achten</th><th>✓</th></tr>${t.checkliste.map((c) => `<tr><td>${esc(c)}</td><td></td></tr>`).join('')}</table>`;
+    return `<div class="teil block">${muster}${liste}</div>`;
+  }
+  const hilfen = t.hilfen && t.hilfen.length ? `<p class="hilfen"><b>Hilfen:</b> ${t.hilfen.map(esc).join(' · ')}</p>` : '';
+  return `<div class="teil block">${zettel}${hilfen}${'<span class="linie voll"></span>'.repeat(t.schreibzeilen || 14)}</div>`;
+}
+
 function teilHtml(t, loesung) {
   const label = t.label ? `<span class="label">${esc(t.label)}</span>` : '';
   if (t.text.includes('∎')) return `<div class="teil">${label}<span>${mitKaestchen(t, loesung)}</span></div>`;
   switch (t.eingabe) {
     // Begründen: auf Papier frei schreiben (die Auswahl gibt es nur in der App), Lösung = Erwartungshorizont
+    // Einordnen (Steckbrief, Epoche): auf Papier den Kennbuchstaben ins Kästchen, in der App die Kategorie wählen
+    case 'kategorie':
+      return `<div class="teil">${label}<span class="kaestchen klein">${loesung ? `<span class="antwort">${esc(t.kuerzel)}</span>` : ''}</span><span>${esc(t.text)}</span></div>`;
+    // Aufsatz aus Stichpunkten (nur Papier): Stichpunktzettel, Hilfen, Schreiblinien; Lösung = Muster + Checkliste
+    case 'aufsatz':
+      return aufsatzHtml(t, loesung);
     case 'begruendung':
-      return `<div class="teil block">${label}${loesung ? `<div class="antwort erwartung"><b>Erwartung:</b> ${esc(t.antwort)}</div>` : '<span class="linie voll"></span>'.repeat(t.schreibzeilen || 3)}</div>`;
+      return `<div class="teil block">${label}${t.text ? `<span>${esc(t.text)}</span>` : ''}${loesung ? `<div class="antwort erwartung"><b>Erwartung:</b> ${esc(t.antwort)}</div>` : '<span class="linie voll"></span>'.repeat(t.schreibzeilen || 3)}</div>`;
     case 'wahl':
       return `<div class="teil block">${label}${t.text ? `<span>${zahlenMono(t.text)}</span>` : ''}${wahl(t, loesung)}</div>`;
     case 'richtig_falsch':

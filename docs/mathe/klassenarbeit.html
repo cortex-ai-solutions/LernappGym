@@ -116,6 +116,20 @@ h1, h2, .kopf, .nr, .be, .merke-label { font-family: 'Montserrat', 'Inter', Aria
 .noten p { margin: 0; flex: 1; }
 .noten-tabelle td:first-child { text-align: left; }
 
+/* Deutsch: Stichpunktzettel und Aufsatz, Musterlösung mit Checkliste */
+.stichzettel { margin: 2mm 0 2mm; padding: 2.5mm 4mm 1mm; border: 1pt solid var(--linie); border-radius: 2mm; font-size: 11pt; break-inside: avoid; }
+.stichzettel ul { margin: 1mm 0 1mm; padding-left: 5mm; columns: 2; column-gap: 8mm; }
+.stichzettel li { break-inside: avoid; }
+.hilfen { margin: 1mm 0 0; font-size: 10.5pt; }
+.muster { font-size: 11.5pt; }
+.muster h3 { font-family: 'Montserrat', 'Inter', Arial, sans-serif; font-size: 12.5pt; margin: 2mm 0 1mm; }
+.muster p { margin: 0 0 2mm; }
+.klein-hinweis { font-size: 9.5pt; color: var(--grau); }
+.checkliste { border-collapse: collapse; margin-top: 3mm; font-size: 10.5pt; width: 100%; }
+.checkliste th, .checkliste td { border: 0.6pt solid var(--linie); padding: 1mm 2mm; text-align: left; }
+.checkliste th { background: #eee; font-weight: 600; }
+.checkliste td:last-child, .checkliste th:last-child { width: 10mm; text-align: center; }
+
 @media screen {
   html { overflow-x: hidden; }
   body { background: #4f5f64; padding: 72px 8px 32px; overflow-x: hidden; }
@@ -138,7 +152,7 @@ const { klassenarbeitKoerper } = require('./render/klassenarbeit');
 
 module.exports = { instanz, fmt, parseZahl, gleich, stelleZusammen, notentabelle, note, kaCode, klassenarbeitKoerper };
 
-}, {"./generate":1,"./lib/zahlen":5,"./klassenarbeit":14,"./render/klassenarbeit":15}],
+}, {"./generate":1,"./lib/zahlen":5,"./klassenarbeit":16,"./render/klassenarbeit":17}],
 /* generate.js */ [function (module, exports, require) {
 // Macht aus einer Aufgabe der Inhaltsdatei eine konkrete Aufgabe (Instanz) – für Druck und Webapp gleich:
 // { id, typ, be, schwierigkeit, prioritaet, anweisung, teile: [{ label, text, loesung, antwort, eingabe, optionen? }],
@@ -175,7 +189,8 @@ function instanz(aufgabe, seed) {
     if (!g) throw new Error(`Aufgabe "${aufgabe.id}": Generator "${aufgabe.generator}" unbekannt`);
     const p = { ...(aufgabe.parameter || {}), anzahl: aufgabe.anzahl };
     g.pruefe(p);
-    inhalt = g.erzeuge(p, makeRng(hashString(`${seed}|${aufgabe.id}`)));
+    // dritter Wert: die Variante selbst, damit alle Aufgaben eines Blatts dasselbe Tier o. Ä. wählen können
+    inhalt = g.erzeuge(p, makeRng(hashString(`${seed}|${aufgabe.id}`)), { seed: String(seed) });
   } else {
     inhalt = feste(aufgabe);
   }
@@ -250,6 +265,8 @@ const MODULE = [
   require('./math/kommazahlen'),
   require('./math/anspruchsvoll'),
   require('./math/roemisch'),
+  require('./deutsch/tiere'),
+  require('./geschichte/steinzeit'),
 ];
 
 const GENERATOREN = {};
@@ -260,7 +277,7 @@ for (const g of MODULE.flat()) {
 
 module.exports = { GENERATOREN };
 
-}, {"./math/runden":4,"./math/zahldarstellung":6,"./math/rechnen":7,"./math/sachaufgaben":8,"./math/diagramm":10,"./math/groessen":9,"./math/kommazahlen":11,"./math/anspruchsvoll":12,"./math/roemisch":13}],
+}, {"./math/runden":4,"./math/zahldarstellung":6,"./math/rechnen":7,"./math/sachaufgaben":8,"./math/diagramm":10,"./math/groessen":9,"./math/kommazahlen":11,"./math/anspruchsvoll":12,"./math/roemisch":13,"./deutsch/tiere":14,"./geschichte/steinzeit":15}],
 /* runden.js */ [function (module, exports, require) {
 const { fmt, runden, STELLEN, STELLEN_NAME } = require('../../lib/zahlen');
 
@@ -2395,6 +2412,510 @@ module.exports.nurAddiert = nurAddiert;
 module.exports.falschAbgezogen = falschAbgezogen;
 
 }, {"../../lib/zahlen":5}],
+/* tiere.js */ [function (module, exports, require) {
+// Deutsch Kl. 5: Tiere beschreiben (Lehrplan Deutsch 2026, 2.1.4 Schreiben: informieren – beschreiben, Stichpunkterstellung).
+// Eigene Texte, keine Schulbuchtexte. Ein Arbeitsblatt (Variante A–E) behandelt durchgehend ein Tier;
+// in der App wählt jede Übung ein Tier (alle Aufgaben einer Übung dasselbe).
+// Stichpunkte: k = B Besonderheit, G Größe und Gewicht, A Aussehen, W weitere Informationen.
+const { hashString } = require('../../lib/rng');
+
+const KATEGORIEN = { B: 'Besonderheit', G: 'Größe und Gewicht', A: 'Aussehen', W: 'weitere Informationen' };
+
+const TIERE = [
+  {
+    id: 'igel', name: 'Igel', zu: 'zum Igel', akk: 'den Igel',
+    stichpunkte: [
+      ['B', 'rollt sich bei Gefahr zu einer Stachelkugel zusammen'],
+      ['G', '20 bis 30 cm lang'],
+      ['G', '800 bis 1500 g schwer'],
+      ['A', 'Rücken mit 6000 bis 8000 Stacheln, je 2 bis 3 cm lang'],
+      ['A', 'Bauch, Gesicht und Beine mit braungrauem Fell'],
+      ['A', 'spitze Schnauze mit feuchter, schwarzer Nase'],
+      ['A', 'kleine, runde, dunkle Augen und kurze Ohren'],
+      ['W', 'frisst Käfer, Regenwürmer und Raupen'],
+      ['W', 'nachtaktiv, hält von November bis März Winterschlaf'],
+      ['W', 'wird in der Natur meist 2 bis 4 Jahre alt'],
+    ],
+    saetze: [
+      { stich: '800 bis 1500 g schwer', gut: 'Ein Igel wiegt 800 bis 1500 Gramm.', alt: 'Ein Igel wog 800 bis 1500 Gramm.', meinung: 'Ich finde, ein Igel mit 1500 Gramm ist ganz schön dick.' },
+      { stich: 'spitze Schnauze mit feuchter, schwarzer Nase', gut: 'Seine Schnauze ist spitz und endet in einer feuchten, schwarzen Nase.', alt: 'Seine Schnauze war spitz und endete in einer feuchten, schwarzen Nase.', meinung: 'Seine spitze Schnauze sieht total niedlich aus.' },
+      { stich: 'frisst Käfer, Regenwürmer und Raupen', gut: 'Der Igel frisst vor allem Käfer, Regenwürmer und Raupen.', alt: 'Der Igel fraß vor allem Käfer, Regenwürmer und Raupen.', meinung: 'Igitt, ich würde nie Käfer und Regenwürmer essen!' },
+    ],
+    unsachlich: [
+      'Igel sind die süßesten Tiere im ganzen Garten.',
+      'Gestern Abend habe ich einen Igel unter unserer Hecke gesehen.',
+      'Ein Igel ist voll stachelig, das ist mega cool.',
+    ],
+    verben: [
+      { satz: 'Der Igel ∎ (fressen) gern Käfer und Regenwürmer.', form: 'frisst', falsch: ['fraß', 'fressen', 'fresst'] },
+      { satz: 'Bei Gefahr ∎ (rollen) sich der Igel zu einer Kugel zusammen.', form: 'rollt', falsch: ['rollte', 'rollen', 'rollst'] },
+    ],
+    aufsatz: {
+      ueberschrift: 'Der Igel – ein Stachelritter',
+      absaetze: [
+        'Der Igel ist ein kleines Säugetier. Seine Besonderheit ist, dass er sich bei Gefahr zu einer Stachelkugel zusammenrollt.',
+        'Ein Igel ist 20 bis 30 Zentimeter lang und wiegt 800 bis 1500 Gramm. Sein Rücken ist mit 6000 bis 8000 Stacheln bedeckt, die jeweils 2 bis 3 Zentimeter lang sind. Bauch, Gesicht und Beine haben keine Stacheln, sondern ein braungraues Fell. Am Kopf fällt die spitze Schnauze mit der feuchten, schwarzen Nase auf. Seine Augen sind klein, rund und dunkel, die Ohren sind kurz.',
+        'Der Igel ist nachtaktiv und frisst vor allem Käfer, Regenwürmer und Raupen. Von November bis März hält er Winterschlaf. In der Natur wird ein Igel meist nur zwei bis vier Jahre alt.',
+      ],
+    },
+  },
+  {
+    id: 'eichhoernchen', name: 'Eichhörnchen', zu: 'zum Eichhörnchen', akk: 'das Eichhörnchen',
+    stichpunkte: [
+      ['B', 'springt bis zu 5 m weit von Baum zu Baum'],
+      ['B', 'kann kopfüber den Baumstamm hinunterlaufen'],
+      ['G', 'Körper 20 bis 25 cm lang, Schwanz 15 bis 20 cm'],
+      ['G', '200 bis 400 g schwer'],
+      ['A', 'Fell oben rotbraun bis schwarzbraun, Bauch weiß'],
+      ['A', 'langer, buschiger Schwanz zum Steuern beim Springen'],
+      ['A', 'Ohren mit Haarpinseln, besonders im Winter'],
+      ['A', 'große, dunkle Augen und scharfe Krallen'],
+      ['W', 'frisst Nüsse, Samen aus Zapfen, Pilze und Knospen'],
+      ['W', 'versteckt im Herbst Vorräte, wohnt in einem Kugelnest (Kobel)'],
+    ],
+    saetze: [
+      { stich: '200 bis 400 g schwer', gut: 'Ein Eichhörnchen wiegt 200 bis 400 Gramm.', alt: 'Ein Eichhörnchen wog 200 bis 400 Gramm.', meinung: 'Ein Eichhörnchen ist so leicht, dass ich es gerne mal halten würde.' },
+      { stich: 'Ohren mit Haarpinseln, besonders im Winter', gut: 'An den Ohren trägt es Haarpinsel, die besonders im Winter gut zu sehen sind.', alt: 'An den Ohren trug es Haarpinsel, die besonders im Winter gut zu sehen waren.', meinung: 'Die Haarpinsel an den Ohren finde ich am schönsten.' },
+      { stich: 'versteckt im Herbst Vorräte', gut: 'Im Herbst versteckt das Eichhörnchen Vorräte für den Winter.', alt: 'Im Herbst versteckte das Eichhörnchen Vorräte für den Winter.', meinung: 'Ich glaube, Eichhörnchen sind ziemlich vergesslich.' },
+    ],
+    unsachlich: [
+      'Eichhörnchen sind einfach die allerliebsten Tiere im Wald.',
+      'Neulich hat ein Eichhörnchen auf unserem Balkon eine Nuss geklaut.',
+      'Das Eichhörnchen hüpft echt krass schnell durch die Bäume.',
+    ],
+    verben: [
+      { satz: 'Das Eichhörnchen ∎ (verstecken) im Herbst Nüsse.', form: 'versteckt', falsch: ['versteckte', 'verstecken', 'versteckst'] },
+      { satz: 'Mit seinem Schwanz ∎ (steuern) es beim Springen.', form: 'steuert', falsch: ['steuerte', 'steuern', 'steuerst'] },
+    ],
+    aufsatz: {
+      ueberschrift: 'Das Eichhörnchen – ein Kletterkünstler',
+      absaetze: [
+        'Das Eichhörnchen ist ein kleines Nagetier und ein echter Kletterkünstler: Es springt bis zu fünf Meter weit von Baum zu Baum und kann sogar kopfüber den Stamm hinunterlaufen.',
+        'Sein Körper ist 20 bis 25 Zentimeter lang, dazu kommt ein 15 bis 20 Zentimeter langer Schwanz. Ein Eichhörnchen wiegt nur 200 bis 400 Gramm. Das Fell ist auf dem Rücken rotbraun bis schwarzbraun, der Bauch ist weiß. Mit dem langen, buschigen Schwanz steuert es beim Springen. An den Ohren trägt es Haarpinsel, die besonders im Winter gut zu sehen sind. Außerdem hat es große, dunkle Augen und scharfe Krallen.',
+        'Das Eichhörnchen frisst Nüsse, Samen aus Zapfen, Pilze und Knospen. Im Herbst versteckt es Vorräte für den Winter. Es wohnt in einem kugelrunden Nest, das Kobel heißt.',
+      ],
+    },
+  },
+  {
+    id: 'rotfuchs', name: 'Rotfuchs', zu: 'zum Rotfuchs', akk: 'den Rotfuchs',
+    stichpunkte: [
+      ['B', 'hört Mäuse unter dem Schnee und fängt sie mit einem hohen Sprung'],
+      ['G', 'Körper 60 bis 75 cm lang, Schwanz etwa 40 cm'],
+      ['G', '5 bis 7 kg schwer'],
+      ['A', 'Fell rotbraun, Kehle und Bauch weiß'],
+      ['A', 'langer, buschiger Schwanz, oft mit weißer Spitze'],
+      ['A', 'Beine und Rückseite der Ohren schwarz'],
+      ['A', 'spitze Schnauze und große, spitze Ohren'],
+      ['A', 'Augen mit senkrechten, schlitzförmigen Pupillen'],
+      ['W', 'frisst vor allem Mäuse, aber auch Käfer, Beeren und Obst'],
+      ['W', 'wohnt in einem Bau unter der Erde'],
+    ],
+    saetze: [
+      { stich: '5 bis 7 kg schwer', gut: 'Ein Rotfuchs wiegt 5 bis 7 Kilogramm.', alt: 'Ein Rotfuchs wog 5 bis 7 Kilogramm.', meinung: 'Ich würde so einen Fuchs gerne als Haustier haben.' },
+      { stich: 'Fell rotbraun, Kehle und Bauch weiß', gut: 'Sein Fell ist rotbraun, nur Kehle und Bauch sind weiß.', alt: 'Sein Fell war rotbraun, nur Kehle und Bauch waren weiß.', meinung: 'Sein rotes Fell sieht wunderschön aus.' },
+      { stich: 'wohnt in einem Bau unter der Erde', gut: 'Der Rotfuchs wohnt in einem Bau unter der Erde.', alt: 'Der Rotfuchs wohnte in einem Bau unter der Erde.', meinung: 'In einem dunklen Bau unter der Erde würde ich nicht wohnen wollen.' },
+    ],
+    unsachlich: [
+      'Füchse sind schlau, aber auch ein bisschen gemein.',
+      'Letzten Winter hat ein Fuchs bei uns die Mülltonne umgeworfen.',
+      'Der Fuchs hat ein voll schönes Fell, echt der Hammer.',
+    ],
+    verben: [
+      { satz: 'Der Fuchs ∎ (hören) Mäuse sogar unter dem Schnee.', form: 'hört', falsch: ['hörte', 'hören', 'hörst'] },
+      { satz: 'Mit einem hohen Sprung ∎ (fangen) er die Maus.', form: 'fängt', falsch: ['fing', 'fangen', 'fangt'] },
+    ],
+    aufsatz: {
+      ueberschrift: 'Der Rotfuchs – ein geschickter Mäusejäger',
+      absaetze: [
+        'Der Rotfuchs ist ein Raubtier und ein geschickter Jäger: Er hört Mäuse sogar unter dem Schnee und fängt sie mit einem hohen Sprung.',
+        'Sein Körper ist 60 bis 75 Zentimeter lang, der Schwanz misst noch einmal etwa 40 Zentimeter. Ein Rotfuchs wiegt 5 bis 7 Kilogramm. Sein Fell ist rotbraun, nur Kehle und Bauch sind weiß. Der lange, buschige Schwanz hat oft eine weiße Spitze. Die Beine und die Rückseiten der Ohren sind schwarz. Am Kopf fallen die spitze Schnauze und die großen, spitzen Ohren auf. Seine Augen haben senkrechte, schlitzförmige Pupillen.',
+        'Der Rotfuchs frisst vor allem Mäuse, aber auch Käfer, Beeren und Obst. Er wohnt in einem Bau unter der Erde.',
+      ],
+    },
+  },
+  {
+    id: 'weissstorch', name: 'Weißstorch', zu: 'zum Weißstorch', akk: 'den Weißstorch',
+    stichpunkte: [
+      ['B', 'fliegt jeden Herbst nach Afrika, manche bis zu 10 000 km weit'],
+      ['B', 'klappert mit dem Schnabel, weil er kaum eine Stimme hat'],
+      ['G', 'vom Schnabel bis zum Schwanz 80 bis 100 cm lang'],
+      ['G', 'Flügelspannweite etwa 2 m, 2,5 bis 4,5 kg schwer'],
+      ['A', 'Gefieder weiß, Schwungfedern an den Flügeln schwarz'],
+      ['A', 'langer, spitzer, roter Schnabel'],
+      ['A', 'lange, rote Beine'],
+      ['W', 'frisst Frösche, Mäuse, Regenwürmer und Insekten'],
+      ['W', 'baut sein Nest (Horst) auf Dächern und Schornsteinen'],
+    ],
+    saetze: [
+      { stich: '2,5 bis 4,5 kg schwer', gut: 'Ein Weißstorch wiegt 2,5 bis 4,5 Kilogramm.', alt: 'Ein Weißstorch wog 2,5 bis 4,5 Kilogramm.', meinung: 'Für so einen großen Vogel ist er erstaunlich leicht, finde ich.' },
+      { stich: 'lange, rote Beine', gut: 'Seine langen Beine sind rot.', alt: 'Seine langen Beine waren rot.', meinung: 'Mit seinen roten Beinen sieht er aus, als hätte er Gummistiefel an.' },
+      { stich: 'baut sein Nest (Horst) auf Dächern', gut: 'Sein Nest, den Horst, baut der Weißstorch auf Dächern und Schornsteinen.', alt: 'Sein Nest, den Horst, baute der Weißstorch auf Dächern und Schornsteinen.', meinung: 'Ein Storchennest auf dem Dach würde ich mir auch wünschen.' },
+    ],
+    unsachlich: [
+      'Störche sind die elegantesten Vögel überhaupt.',
+      'Im Urlaub haben wir ein Storchennest auf einem Kirchturm entdeckt.',
+      'Das Geklapper der Störche nervt bestimmt total.',
+    ],
+    verben: [
+      { satz: 'Der Weißstorch ∎ (fliegen) im Herbst nach Afrika.', form: 'fliegt', falsch: ['flog', 'fliegen', 'fliegst'] },
+      { satz: 'Weil er kaum eine Stimme hat, ∎ (klappern) er mit dem Schnabel.', form: 'klappert', falsch: ['klapperte', 'klappern', 'klapperst'] },
+    ],
+    aufsatz: {
+      ueberschrift: 'Der Weißstorch – ein Weltreisender mit roten Beinen',
+      absaetze: [
+        'Der Weißstorch ist ein großer Vogel und ein echter Weltreisender: Jeden Herbst fliegt er nach Afrika, manche Störche bis zu 10 000 Kilometer weit. Außerdem klappert er mit dem Schnabel, weil er kaum eine Stimme hat.',
+        'Vom Schnabel bis zum Schwanz ist ein Weißstorch 80 bis 100 Zentimeter lang. Seine ausgebreiteten Flügel messen etwa zwei Meter. Trotzdem wiegt er nur 2,5 bis 4,5 Kilogramm. Sein Gefieder ist weiß, nur die Schwungfedern an den Flügeln sind schwarz. Er hat einen langen, spitzen, roten Schnabel. Auch seine langen Beine sind rot.',
+        'Der Weißstorch frisst Frösche, Mäuse, Regenwürmer und Insekten. Sein Nest, den Horst, baut er auf Dächern und Schornsteinen.',
+      ],
+    },
+  },
+  {
+    id: 'elefant', name: 'Afrikanischer Elefant', zu: 'zum Afrikanischen Elefanten', akk: 'den Afrikanischen Elefanten',
+    stichpunkte: [
+      ['B', 'größtes Landtier der Erde'],
+      ['G', 'an der Schulter bis zu 4 m hoch'],
+      ['G', 'bis zu 6 t (6000 kg) schwer'],
+      ['A', 'graue, faltige Haut, fast ohne Haare'],
+      ['A', 'riesige Ohren, mit denen er sich Luft zufächelt'],
+      ['A', 'langer Rüssel zum Greifen, Riechen und Trinken'],
+      ['A', 'zwei Stoßzähne aus Elfenbein'],
+      ['W', 'Pflanzenfresser, frisst bis zu 150 kg am Tag'],
+      ['W', 'lebt in Herden, die eine ältere Elefantenkuh führt'],
+      ['W', 'kann 60 bis 70 Jahre alt werden'],
+    ],
+    saetze: [
+      { stich: 'bis zu 6 t (6000 kg) schwer', gut: 'Ein Afrikanischer Elefant wiegt bis zu sechs Tonnen.', alt: 'Ein Afrikanischer Elefant wog bis zu sechs Tonnen.', meinung: 'Sechs Tonnen – das ist doch viel zu schwer für ein Tier!' },
+      { stich: 'riesige Ohren, mit denen er sich Luft zufächelt', gut: 'Mit seinen riesigen Ohren fächelt er sich Luft zu.', alt: 'Mit seinen riesigen Ohren fächelte er sich Luft zu.', meinung: 'Seine Ohren sind so riesig, dass sie fast lustig aussehen.' },
+      { stich: 'Pflanzenfresser, frisst bis zu 150 kg am Tag', gut: 'Der Elefant ist ein Pflanzenfresser und frisst bis zu 150 Kilogramm am Tag.', alt: 'Der Elefant war ein Pflanzenfresser und fraß bis zu 150 Kilogramm am Tag.', meinung: 'So viel wie ein Elefant könnte ich nie im Leben essen.' },
+    ],
+    unsachlich: [
+      'Elefanten sind die tollsten Tiere in jedem Zoo.',
+      'Bei unserem Zoobesuch hat uns ein Elefant mit Wasser nass gespritzt.',
+      'Der Rüssel ist echt mega praktisch, so einen will ich auch.',
+    ],
+    verben: [
+      { satz: 'Mit dem Rüssel ∎ (greifen) der Elefant Blätter und Zweige.', form: 'greift', falsch: ['griff', 'greifen', 'greifst'] },
+      { satz: 'Eine ältere Elefantenkuh ∎ (führen) die Herde.', form: 'führt', falsch: ['führte', 'führen', 'führst'] },
+    ],
+    aufsatz: {
+      ueberschrift: 'Der Afrikanische Elefant – ein Riese mit Rüssel',
+      absaetze: [
+        'Der Afrikanische Elefant ist ein Säugetier. Er ist das größte Landtier der Erde.',
+        'An der Schulter wird er bis zu vier Meter hoch und wiegt bis zu sechs Tonnen, also 6000 Kilogramm. Seine graue Haut ist faltig und fast ohne Haare. Besonders auffällig sind die riesigen Ohren, mit denen er sich Luft zufächelt. Sein langer Rüssel dient zum Greifen, Riechen und Trinken. Neben dem Rüssel ragen zwei Stoßzähne aus Elfenbein hervor.',
+        'Der Elefant ist ein Pflanzenfresser und frisst bis zu 150 Kilogramm am Tag. Er lebt in Herden, die eine ältere Elefantenkuh führt. Ein Elefant kann 60 bis 70 Jahre alt werden.',
+      ],
+    },
+  },
+  {
+    id: 'hauskatze', name: 'Hauskatze', zu: 'zur Hauskatze', akk: 'die Hauskatze',
+    stichpunkte: [
+      ['B', 'sieht in der Dämmerung viel besser als ein Mensch'],
+      ['G', 'Körper etwa 50 cm lang, Schwanz etwa 25 cm'],
+      ['G', '3 bis 5 kg schwer'],
+      ['A', 'kurzes Fell in vielen Farben, oft getigert (mit dunklen Streifen)'],
+      ['A', 'lange Schnurrhaare zum Tasten'],
+      ['A', 'Pupillen werden im Hellen zu schmalen Schlitzen'],
+      ['A', 'spitze Krallen, die sie einziehen kann'],
+      ['A', 'raue Zunge zum Putzen des Fells'],
+      ['W', 'frisst Fleisch, jagt gern Mäuse'],
+      ['W', 'wird oft 15 Jahre oder älter'],
+    ],
+    saetze: [
+      { stich: '3 bis 5 kg schwer', gut: 'Eine Hauskatze wiegt 3 bis 5 Kilogramm.', alt: 'Eine Hauskatze wog 3 bis 5 Kilogramm.', meinung: 'Meine Katze ist bestimmt die schwerste von allen.' },
+      { stich: 'spitze Krallen, die sie einziehen kann', gut: 'Ihre spitzen Krallen kann sie einziehen.', alt: 'Ihre spitzen Krallen konnte sie einziehen.', meinung: 'Ihre Krallen sind richtig fies, wenn sie mich kratzt.' },
+      { stich: 'frisst Fleisch, jagt gern Mäuse', gut: 'Die Hauskatze frisst Fleisch und jagt gern Mäuse.', alt: 'Die Hauskatze fraß Fleisch und jagte gern Mäuse.', meinung: 'Dass Katzen Mäuse jagen, finde ich ganz schön gemein.' },
+    ],
+    unsachlich: [
+      'Katzen sind viel besser als Hunde.',
+      'Heute Morgen hat mich unsere Katze um sechs Uhr geweckt.',
+      'Katzen sind einfach mega flauschig und knuffig.',
+    ],
+    verben: [
+      { satz: 'Mit den Schnurrhaaren ∎ (tasten) die Katze im Dunkeln.', form: 'tastet', falsch: ['tastete', 'tasten', 'tastest'] },
+      { satz: 'Die Katze ∎ (putzen) ihr Fell mit der rauen Zunge.', form: 'putzt', falsch: ['putzte', 'putzen', 'putzten'] },
+    ],
+    aufsatz: {
+      ueberschrift: 'Die Hauskatze – eine Jägerin auf leisen Pfoten',
+      absaetze: [
+        'Die Hauskatze ist eines der beliebtesten Haustiere. Ihre Besonderheit ist, dass sie in der Dämmerung viel besser sieht als ein Mensch.',
+        'Ihr Körper ist etwa 50 Zentimeter lang, dazu kommt ein etwa 25 Zentimeter langer Schwanz. Eine Hauskatze wiegt 3 bis 5 Kilogramm. Ihr kurzes Fell kann viele Farben haben, oft ist es getigert, also mit dunklen Streifen. Im Gesicht fallen die langen Schnurrhaare auf, mit denen sie tastet. Im Hellen werden ihre Pupillen zu schmalen Schlitzen. Ihre spitzen Krallen kann sie einziehen. Mit ihrer rauen Zunge putzt sie ihr Fell.',
+        'Die Hauskatze frisst Fleisch und jagt gern Mäuse. Sie wird oft 15 Jahre oder älter.',
+      ],
+    },
+  },
+];
+
+const CHECKLISTE = [
+  'Die Überschrift nennt das Tier.',
+  'Einleitung: Tierart und Besonderheit',
+  'Hauptteil: erst Größe und Gewicht, dann das Aussehen vom Ganzen zu den Einzelheiten',
+  'Schluss: weitere Informationen (Nahrung, Lebensweise, Alter)',
+  'Alle Stichpunkte sind verwendet.',
+  'durchgehend im Präsens',
+  'sachlich: keine eigene Meinung, kein Erlebnis',
+  'ganze Sätze mit abwechslungsreichen Satzanfängen',
+  'Rechtschreibung und Zeichensetzung',
+];
+const HILFEN = ['Der/Die/Das … ist …', 'Seine/Ihre Besonderheit ist …', '… ist … lang und wiegt …', 'Sein/Ihr Fell ist …', 'Am Kopf fällt … auf.', 'Außerdem …'];
+
+// Arbeitsblätter A–E: je ein festes Tier; sonst (App, Klassenarbeit) aus der Variante berechnet
+function tierFuer(seed) {
+  const s = String(seed);
+  if (/^[A-E]$/.test(s)) return TIERE['ABCDE'.indexOf(s)];
+  return TIERE[hashString(s) % TIERE.length];
+}
+
+const gross = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+
+function pruefeAnzahl(p) {
+  if (p.anzahl !== undefined && (!Number.isInteger(p.anzahl) || p.anzahl < 1)) throw new Error('anzahl: ganze Zahl ≥ 1 erwartet');
+}
+
+function kategorieTeil(text, k, frageWeb) {
+  const optionen = Object.values(KATEGORIEN);
+  return { text, eingabe: 'kategorie', kuerzel: k, optionen, loesung: KATEGORIEN[k], antwort: KATEGORIEN[k], frageWeb };
+}
+
+module.exports = [
+  {
+    // Stichpunkte im Steckbrief einordnen (auf Papier: B, G, A, W ins Kästchen)
+    name: 'tier-steckbrief',
+    pruefe: pruefeAnzahl,
+    erzeuge(p, rng, { seed }) {
+      const tier = tierFuer(seed);
+      let liste = rng.shuffle(tier.stichpunkte.slice());
+      if (p.anzahl) {
+        // mindestens eine Besonderheit und eine Größenangabe, damit alle Kategorien vorkommen
+        const vorn = ['B', 'G', 'A', 'W'].map((k) => liste.find((s) => s[0] === k));
+        liste = rng.shuffle([...vorn, ...liste.filter((s) => !vorn.includes(s))].slice(0, p.anzahl));
+      }
+      return {
+        anweisung: `Stichpunkte ${tier.zu}: Wohin gehören sie im Steckbrief? Trage ein: B = Besonderheit, G = Größe und Gewicht, A = Aussehen, W = weitere Informationen.`,
+        teile: liste.map(([k, t]) => kategorieTeil(t, k, `Stichpunkt ${tier.zu}: „${t}“. Wohin gehört er im Steckbrief?`)),
+      };
+    },
+  },
+  {
+    // aus einem Stichpunkt einen ganzen, sachlichen Satz im Präsens machen
+    name: 'tier-satz',
+    pruefe: pruefeAnzahl,
+    erzeuge(p, rng, { seed }) {
+      const tier = tierFuer(seed);
+      const auswahl = rng.shuffle(tier.saetze.slice()).slice(0, p.anzahl || 2);
+      return {
+        anweisung: `Mach aus den Stichpunkten ${tier.zu} ganze Sätze für ein Tierlexikon. Schreibe im Präsens.`,
+        teile: auswahl.map((s) => ({
+          text: `„${s.stich}“`, eingabe: 'begruendung', schreibzeilen: 2,
+          optionen: rng.shuffle([s.gut, s.alt, s.meinung, `${gross(s.stich)}.`]), loesung: s.gut, antwort: s.gut,
+          frageWeb: `Stichpunkt ${tier.zu}: „${s.stich}“. Welcher Satz passt am besten in ein Tierlexikon?`,
+        })),
+      };
+    },
+  },
+  {
+    // sachlich oder nicht? Sätze aus der Musterbeschreibung gegen Meinungen, Erlebnisse und Umgangssprache
+    name: 'tier-sachlich',
+    pruefe: pruefeAnzahl,
+    erzeuge(p, rng, { seed }) {
+      const tier = tierFuer(seed);
+      const n = p.anzahl || 4;
+      const gut = rng.shuffle(tier.saetze.map((s) => s.gut));
+      const schlecht = rng.shuffle(tier.unsachlich.slice());
+      const anzGut = Math.min(gut.length, Math.max(1, Math.round(n / 2)));
+      const liste = rng.shuffle([...gut.slice(0, anzGut).map((s) => [s, true]), ...schlecht.slice(0, n - anzGut).map((s) => [s, false])]);
+      return {
+        anweisung: `Passt der Satz in eine sachliche Tierbeschreibung (${tier.name}) für ein Lexikon? Kreuze an.`,
+        teile: liste.map(([s, ok]) => ({ text: s, eingabe: 'wahl', optionen: ['passt', 'passt nicht'], loesung: ok ? 'passt' : 'passt nicht', antwort: ok ? 'passt' : 'passt nicht' })),
+      };
+    },
+  },
+  {
+    // Verb im Präsens: richtige Personalform wählen (Ablenker: Präteritum, Infinitiv, falsche Person)
+    name: 'tier-verb',
+    pruefe: pruefeAnzahl,
+    erzeuge(p, rng, { seed }) {
+      const tier = tierFuer(seed);
+      const andere = rng.shuffle(TIERE.filter((t) => t !== tier).flatMap((t) => t.verben));
+      const liste = [...rng.shuffle(tier.verben.slice()), ...andere].slice(0, p.anzahl || 2);
+      return {
+        anweisung: 'Setze das Verb in Klammern im Präsens ein.',
+        teile: liste.map((v) => ({ text: v.satz, eingabe: 'wahl', breit: true, optionen: rng.shuffle([v.form, ...v.falsch]), loesung: v.form, antwort: v.satz.replace('∎', v.form) })),
+      };
+    },
+  },
+  {
+    // Aufsatz aus Stichpunkten wie in der Klassenarbeit (nur Papier); Lösung: Musteraufsatz und Checkliste
+    name: 'tier-aufsatz',
+    pruefe() {},
+    erzeuge(p, rng, { seed }) {
+      const tier = tierFuer(seed);
+      return {
+        anweisung: `Schreibe mit den Stichpunkten eine Beschreibung über ${tier.akk} für ein Tierlexikon. Denk an Überschrift, Einleitung, Hauptteil und Schluss. Schreibe im Präsens.`,
+        nur: 'druck',
+        teile: [{
+          text: '', eingabe: 'aufsatz', zettelTitel: `Stichpunkte: ${tier.name}`, stichpunkte: rng.shuffle(tier.stichpunkte.map((s) => s[1])),
+          hilfen: HILFEN, schreibzeilen: 16, muster: tier.aufsatz, checkliste: CHECKLISTE, loesung: tier.aufsatz.ueberschrift, antwort: 'siehe Musteraufsatz',
+        }],
+      };
+    },
+  },
+];
+
+module.exports.TIERE = TIERE;
+module.exports.KATEGORIEN = KATEGORIEN;
+module.exports.tierFuer = tierFuer;
+
+}, {"../../lib/rng":2}],
+/* steinzeit.js */ [function (module, exports, require) {
+// Geschichte Kl. 5: Menschen in vorgeschichtlicher Zeit (Lehrplan Geschichte 2026, Lernbereich II).
+// Eigene Formulierungen. Zeitangaben gerundet, wie in Schulbüchern üblich (Mitteleuropa, sofern nicht anders genannt).
+
+const EPOCHEN = { A: 'Altsteinzeit', J: 'Jungsteinzeit', M: 'Metallzeit' };
+
+const MERKMALE = [
+  ['A', 'Die Menschen ziehen den Tierherden hinterher.'],
+  ['A', 'Sie wohnen in Zelten aus Fellen und Stangen.'],
+  ['A', 'Sie jagen Mammut, Rentier und Wildpferd.'],
+  ['A', 'Sie sammeln Beeren, Nüsse, Wurzeln und Pilze.'],
+  ['A', 'Ein Faustkeil aus Feuerstein ist ihr wichtigstes Werkzeug.'],
+  ['A', 'Mit der Speerschleuder werfen sie Speere weiter.'],
+  ['A', 'An Höhlenwände malen sie Tiere.'],
+  ['A', 'Es ist oft bitterkalt, denn es herrscht Eiszeit.'],
+  ['J', 'Die Menschen werden sesshaft und bauen Dörfer.'],
+  ['J', 'Sie wohnen in großen Langhäusern aus Holz und Lehm.'],
+  ['J', 'Sie bauen Getreide wie Emmer und Gerste an.'],
+  ['J', 'Sie halten Rinder, Schafe, Ziegen und Schweine.'],
+  ['J', 'Aus Ton formen und brennen sie Gefäße.'],
+  ['J', 'Sie spinnen und weben Stoffe, zum Beispiel aus Flachs.'],
+  ['J', 'Mit geschliffenen Steinbeilen fällen sie Bäume.'],
+  ['J', 'Sie legen Vorräte für den Winter an.'],
+  ['M', 'Aus Kupfer und Zinn gießen sie Bronze.'],
+  ['M', 'Händler bringen Kupfer und Zinn von weit her.'],
+  ['M', 'Bronzegießer arbeiten nur noch in ihrem Handwerk.'],
+  ['M', 'Waffen und Schmuck aus Metall zeigen, wer reich ist.'],
+  ['M', 'Werkzeuge aus Eisen sind härter und billiger als aus Bronze.'],
+];
+
+// kurze Erklärungen, damit die Zuordnung auch am Handy in zwei Spalten passt
+const BEGRIFFE = [
+  ['Nomaden', 'ziehen ohne festen Wohnort umher'],
+  ['sesshaft', 'an einem festen Ort wohnen'],
+  ['Faustkeil', 'Allzweck-Werkzeug aus Stein'],
+  ['Feuerstein', 'harter Stein mit scharfen Kanten'],
+  ['Ackerbau', 'Getreide säen und ernten'],
+  ['Viehzucht', 'Tiere halten und vermehren'],
+  ['Archäologe', 'erforscht Funde aus dem Boden'],
+  ['Rekonstruktion', 'Nachbildung, wie es gewesen sein könnte'],
+  ['Bronze', 'Metall aus Kupfer und Zinn'],
+  ['Neolithische Revolution', 'Wandel vom Jäger zum Bauern'],
+  ['Jäger und Sammler', 'leben von Jagd und wilden Pflanzen'],
+];
+
+// Ereignisse mit ungefährem Alter in Jahren vor heute; gefragt werden nur Paare mit deutlichem Abstand
+const EREIGNISSE = [
+  ['Erste Steinwerkzeuge in Afrika', 2500000, 'vor etwa 2,5 Millionen Jahren'],
+  ['Frühmenschen lagern in Bilzingsleben (Thüringen)', 370000, 'vor etwa 370 000 Jahren'],
+  ['Neandertaler leben bei Weimar-Ehringsdorf', 200000, 'vor etwa 200 000 Jahren'],
+  ['Der heutige Mensch kommt nach Europa', 45000, 'vor etwa 45 000 Jahren'],
+  ['Höhlenmalereien von Lascaux entstehen', 17000, 'vor etwa 17 000 Jahren'],
+  ['Erste Bauern im Vorderen Orient', 11500, 'um 9500 v. Chr.'],
+  ['Erste Bauern in Thüringen', 7500, 'um 5500 v. Chr.'],
+  ['Ötzi lebt in den Alpen', 5300, 'um 3300 v. Chr.'],
+  ['Die Pyramiden von Gizeh werden gebaut', 4500, 'um 2500 v. Chr.'],
+  ['Die Himmelsscheibe von Nebra wird vergraben', 3600, 'um 1600 v. Chr.'],
+  ['In Mitteleuropa beginnt die Eisenzeit', 2800, 'um 800 v. Chr.'],
+];
+const ABSTAND = 1.25; // das ältere Ereignis ist mindestens 25 % älter
+
+function pruefeAnzahl(p) {
+  if (p.anzahl !== undefined && (!Number.isInteger(p.anzahl) || p.anzahl < 1)) throw new Error('anzahl: ganze Zahl ≥ 1 erwartet');
+}
+
+const epocheZuordnen = {
+  name: 'epoche-zuordnen',
+  pruefe(p) {
+    pruefeAnzahl(p);
+    const e = p.epochen || ['A', 'J', 'M'];
+    if (!Array.isArray(e) || e.length < 2 || e.some((k) => !EPOCHEN[k])) throw new Error('epochen: mindestens zwei von A, J, M');
+    if (p.haelfte !== undefined && p.haelfte !== 0 && p.haelfte !== 1) throw new Error('haelfte: 0 oder 1');
+  },
+  erzeuge(p, rng) {
+    const epochen = p.epochen || ['A', 'J', 'M'];
+    const n = p.anzahl || 6;
+    // haelfte 0/1: nur jedes zweite Merkmal der Alt- und Jungsteinzeit, damit zwei Aufgaben auf einem Blatt sich nicht wiederholen
+    const zaehler = {};
+    const passt = (m) => {
+      zaehler[m[0]] = (zaehler[m[0]] || 0) + 1;
+      return p.haelfte === undefined || m[0] === 'M' || zaehler[m[0]] % 2 === p.haelfte;
+    };
+    const pool = rng.shuffle(MERKMALE.filter((m) => epochen.includes(m[0]) && passt(m)));
+    // jede gewählte Epoche mindestens einmal
+    const vorn = epochen.map((k) => pool.find((m) => m[0] === k));
+    const liste = rng.shuffle([...vorn, ...pool.filter((m) => !vorn.includes(m))].slice(0, n));
+    const legende = epochen.map((k) => `${k} = ${EPOCHEN[k]}`).join(', ');
+    return {
+      anweisung: `Zu welcher Zeit passt das? Trage ein: ${legende}.`,
+      teile: liste.map(([k, text]) => ({
+        text, eingabe: 'kategorie', kuerzel: k, optionen: epochen.map((x) => EPOCHEN[x]), loesung: EPOCHEN[k], antwort: EPOCHEN[k],
+        frageWeb: `„${text}“ – zu welcher Zeit passt das?`,
+      })),
+    };
+  },
+};
+
+const begriffePaare = {
+  name: 'steinzeit-begriffe',
+  pruefe(p) {
+    pruefeAnzahl(p);
+    if ((p.anzahl || 5) > BEGRIFFE.length) throw new Error(`anzahl: höchstens ${BEGRIFFE.length}`);
+  },
+  erzeuge(p, rng) {
+    const paare = rng.shuffle(BEGRIFFE.slice()).slice(0, p.anzahl || 5);
+    return {
+      anweisung: 'Verbinde jeden Begriff mit seiner Erklärung.',
+      teile: [{ text: '', eingabe: 'paare', paare, loesung: paare, antwort: paare.map((x) => x.join(' – ')).join('; ') }],
+    };
+  },
+};
+
+const wasWarFrueher = {
+  name: 'was-war-frueher',
+  pruefe: pruefeAnzahl,
+  erzeuge(p, rng) {
+    const n = p.anzahl || 3;
+    const paare = [];
+    for (let i = 0; i < EREIGNISSE.length; i++) {
+      for (let j = 0; j < EREIGNISSE.length; j++) {
+        if (EREIGNISSE[i][1] >= EREIGNISSE[j][1] * ABSTAND) paare.push([EREIGNISSE[i], EREIGNISSE[j]]);
+      }
+    }
+    // keine zwei Fragen mit demselben Ereignis
+    const benutzt = new Set();
+    const liste = [];
+    for (const [alt, jung] of rng.shuffle(paare)) {
+      if (liste.length >= n) break;
+      if (benutzt.has(alt[0]) || benutzt.has(jung[0])) continue;
+      benutzt.add(alt[0]); benutzt.add(jung[0]);
+      liste.push([alt, jung]);
+    }
+    return {
+      anweisung: 'Was geschah früher? Kreuze an.',
+      teile: liste.map(([alt, jung]) => ({
+        text: '', eingabe: 'wahl', optionen: rng.shuffle([alt[0], jung[0]]), loesung: alt[0],
+        antwort: `${alt[0]} (${alt[2]}) – danach: ${jung[0]} (${jung[2]})`,
+      })),
+    };
+  },
+};
+
+module.exports = [epocheZuordnen, begriffePaare, wasWarFrueher];
+module.exports.EPOCHEN = EPOCHEN;
+module.exports.MERKMALE = MERKMALE;
+module.exports.BEGRIFFE = BEGRIFFE;
+module.exports.EREIGNISSE = EREIGNISSE;
+module.exports.ABSTAND = ABSTAND;
+
+}, {}],
 /* klassenarbeit.js */ [function (module, exports, require) {
 // Klassenarbeit aus mehreren Lernbereichen zusammenstellen (läuft im Build und im Browser, ohne Dateizugriff).
 // Grundlage: die Abschnitte "klassenarbeit:" der gewählten Themen und die übergreifenden Aufgaben (_uebergreifend.yaml).
@@ -2569,7 +3090,7 @@ function klassenarbeitKoerper(ka, { loesung = false, fach = 'mathematik', klasse
 
 module.exports = { klassenarbeitKoerper, AFB_NAME };
 
-}, {"./aufgabe":16}],
+}, {"./aufgabe":18}],
 /* aufgabe.js */ [function (module, exports, require) {
 // Eine Aufgabe (Instanz aus generate.js) als Druck-HTML: je nach Eingabeart Schreiblinie, Kästchen, Ankreuzfeld,
 // Kästchenraster oder Diagramm. Im Lösungsmodus stehen die Antworten an derselben Stelle wie die leeren Felder.
@@ -2577,7 +3098,7 @@ module.exports = { klassenarbeitKoerper, AFB_NAME };
 const { diagramm, striche, raster, esc } = require('./svg');
 const { fmt } = require('../lib/zahlen');
 
-const FACH = { mathematik: 'Mathematik', latein: 'Latein', geschichte: 'Geschichte' };
+const FACH = { mathematik: 'Mathematik', latein: 'Latein', geschichte: 'Geschichte', deutsch: 'Deutsch' };
 
 // Cortex-Wellensymbol, graustufig für den Druck
 const WELLE = '<svg viewBox="0 0 36 16" aria-hidden="true"><path d="M1 8 C 6 -2, 11 -2, 15 8 S 24 18, 28 8 S 33 2, 35 4" fill="none" stroke="#555" stroke-width="2.4" stroke-linecap="round"/></svg>';
@@ -2595,7 +3116,7 @@ function antwortFeld(t, loesung, voll = false) {
 // ∎ im Text wird zum Schreibkästchen (Platzhalter, Vergleiche, Umrechnungen); bei "felder" eins je Wert
 function mitKaestchen(t, loesung) {
   const werte = Array.isArray(t.loesung) ? t.loesung : [t.loesung];
-  const klasse = t.eingabe === 'wahl' ? ' klein' : t.breit ? ' breit' : '';
+  const klasse = t.breit ? ' breit' : t.eingabe === 'wahl' ? ' klein' : '';
   let i = 0;
   return zahlenMono(t.text).replace(/∎/g, () => {
     const w = werte[i++];
@@ -2608,13 +3129,30 @@ function wahl(t, loesung) {
   return `<div class="wahl">${t.optionen.map((o) => `<span class="${loesung && String(o) === String(t.loesung) ? 'richtig' : ''}">${esc(o)}</span>`).join('')}</div>`;
 }
 
+function aufsatzHtml(t, loesung) {
+  const zettel = `<div class="stichzettel"><b>${esc(t.zettelTitel || 'Stichpunkte')}</b><ul>${t.stichpunkte.map((s) => `<li>${esc(s)}</li>`).join('')}</ul></div>`;
+  if (loesung) {
+    const muster = `<div class="muster"><b>Musteraufsatz</b> <span class="klein-hinweis">(eine von vielen guten Lösungen)</span><h3>${esc(t.muster.ueberschrift)}</h3>${t.muster.absaetze.map((p) => `<p>${esc(p)}</p>`).join('')}</div>`;
+    const liste = `<table class="checkliste"><tr><th>Darauf achten</th><th>✓</th></tr>${t.checkliste.map((c) => `<tr><td>${esc(c)}</td><td></td></tr>`).join('')}</table>`;
+    return `<div class="teil block">${muster}${liste}</div>`;
+  }
+  const hilfen = t.hilfen && t.hilfen.length ? `<p class="hilfen"><b>Hilfen:</b> ${t.hilfen.map(esc).join(' · ')}</p>` : '';
+  return `<div class="teil block">${zettel}${hilfen}${'<span class="linie voll"></span>'.repeat(t.schreibzeilen || 14)}</div>`;
+}
+
 function teilHtml(t, loesung) {
   const label = t.label ? `<span class="label">${esc(t.label)}</span>` : '';
   if (t.text.includes('∎')) return `<div class="teil">${label}<span>${mitKaestchen(t, loesung)}</span></div>`;
   switch (t.eingabe) {
     // Begründen: auf Papier frei schreiben (die Auswahl gibt es nur in der App), Lösung = Erwartungshorizont
+    // Einordnen (Steckbrief, Epoche): auf Papier den Kennbuchstaben ins Kästchen, in der App die Kategorie wählen
+    case 'kategorie':
+      return `<div class="teil">${label}<span class="kaestchen klein">${loesung ? `<span class="antwort">${esc(t.kuerzel)}</span>` : ''}</span><span>${esc(t.text)}</span></div>`;
+    // Aufsatz aus Stichpunkten (nur Papier): Stichpunktzettel, Hilfen, Schreiblinien; Lösung = Muster + Checkliste
+    case 'aufsatz':
+      return aufsatzHtml(t, loesung);
     case 'begruendung':
-      return `<div class="teil block">${label}${loesung ? `<div class="antwort erwartung"><b>Erwartung:</b> ${esc(t.antwort)}</div>` : '<span class="linie voll"></span>'.repeat(t.schreibzeilen || 3)}</div>`;
+      return `<div class="teil block">${label}${t.text ? `<span>${esc(t.text)}</span>` : ''}${loesung ? `<div class="antwort erwartung"><b>Erwartung:</b> ${esc(t.antwort)}</div>` : '<span class="linie voll"></span>'.repeat(t.schreibzeilen || 3)}</div>`;
     case 'wahl':
       return `<div class="teil block">${label}${t.text ? `<span>${zahlenMono(t.text)}</span>` : ''}${wahl(t, loesung)}</div>`;
     case 'richtig_falsch':
@@ -2663,7 +3201,7 @@ function aufgabeHtml(a, nr, { loesung, mitBe }) {
 
 module.exports = { aufgabeHtml, teilHtml, zahlenMono, esc, WELLE, FACH };
 
-}, {"./svg":17,"../lib/zahlen":5}],
+}, {"./svg":19,"../lib/zahlen":5}],
 /* svg.js */ [function (module, exports, require) {
 // Schwarz-Weiß-taugliche SVG-Grafiken für den Druck: Diagramme, Strichlisten, Kästchenraster.
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');

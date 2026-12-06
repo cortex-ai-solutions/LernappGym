@@ -1,0 +1,54 @@
+# Lehrplan-Extrakt Deutsch, Gymnasium Thüringen, Klassenstufen 5/6
+# Wörtliche Auszüge (aus dem PDF gelesen am 2026-12-06), nur was für die Themen in content/deutsch/ gebraucht wird.
+fach: deutsch
+schulart: gymnasium
+quelle:
+  titel: "Lehrplan für das Gymnasium – Deutsch 2026 (Erprobungsfassung)"
+  herausgeber: "Thüringer Ministerium für Bildung, Wissenschaft und Kultur"
+  datei: "https://www.schulportal-thueringen.de/tip/resources/medien/68190?dateiname=LP_Deutsch_GY_Erprobung_2026-08-13.pdf"
+  stand_datei: 2026-08-13
+  abgerufen: 2026-12-06
+  inkraftsetzung: "Schuljahr 2026/27 für die Klassenstufen 5, 7, 11, 12 (Klassenstufe 6 ab 2027/28)"
+  seiten: "21–23 (Kap. 2.1.4 Schreiben, 2.1.5 Sprachreflexion), 49–51 (Kap. 3.4, 3.5)"
+hinweise:
+  - "Der Lehrplan beschreibt Ziele am ENDE der Klassenstufe 6. Was in Klasse 5 drankommt, legen Schulcurriculum und Lehrbuch fest."
+  - "Lehrbuch der Klasse laut Leihschein 2026/27: „Deutschbuch 5“ (Verlag nicht vermerkt, vermutlich Cornelsen). Dazu ein Arbeitsheft (Seiten 17–25: Tiere beschreiben, Vorgangsbeschreibung, Meinung begründen, Sachtext lesen); nur als Orientierung genutzt, nichts übernommen."
+  - "„Tier beschreiben“ steht nicht wörtlich im Lehrplan. Die Tierbeschreibung fällt unter die Schreibfunktion „informieren: beschreiben“ (2.1.4) und die informierenden Texte „Gegenstands- und Vorgangsbeschreibungen“ (3.4)."
+
+klassenstufe: "5/6"
+lernbereiche:
+  - id: schreiben
+    nr: "2.1.4"
+    titel: "Schreiben"
+    seite: 21
+    zitate:
+      - "Texte aufgabenadäquat, adressaten-, situations- und intentionsgerecht unter Anleitung verfassen (DS, MB, DB, BNE) und dabei unterschiedliche kommunikative Schreibfunktionen berücksichtigen, d. h. … informieren: berichten, beschreiben, zusammenfassen, … Stellung nehmen, … erzählen, … kreativ schreiben"
+      - "Planungsstrategien unter Anleitung anwenden, d. h. … gezielt Verfahren für die Stoffsammlung einsetzen, … verschiedene Formen der Stichpunkterstellung anwenden, einen aufgabenadäquaten Schreibplan entwickeln (S. 21–22)"
+      - "Formulierungsstrategien unter Anleitung anwenden (DS), d. h. … Texte gestalten verständlich und strukturiert, sprachlich und formal angemessen, abwechslungsreich, normsprachlich korrekt (S. 22)"
+      - "Überarbeitungsstrategien unter Anleitung anwenden, d. h. Kriterien für die Textüberprüfung und ‐überarbeitung nutzen, Texte inhaltlich und sprachlich überarbeiten im Hinblick auf … Aufbau, Inhalt und Formulierungen (S. 22)"
+    themen: ["tiere-beschreiben"]
+    verifiziert: true
+  - id: schreiben-textsorten
+    nr: "3.4"
+    titel: "Schreiben – Schreibsituationen Kl. 5/6"
+    seite: 49
+    zitate:
+      - "informierende Texte: Nacherzählungen; Berichte über Sachverhalte, Vorgänge/Abläufe; Erläuterungen zu nichtlinearen Texten (Diagrammen, Tabellen, Grafiken, Schaubildern); Gegenstands- und Vorgangsbeschreibungen, auch Vergleiche"
+      - "argumentierende Texte: Stellungnahmen (S. 50)"
+      - "formalisierte Texte: … persönliche Briefe (S. 50)"
+    themen: ["tiere-beschreiben"]
+    verifiziert: true
+  - id: sprachreflexion
+    nr: "2.1.5 / 3.5"
+    titel: "Sprachreflexion"
+    seite: 23
+    zitate:
+      - "Wortarten nach ihren Merkmalen sowie ihrer Funktion unterscheiden, bestimmen und gebrauchen (S. 23)"
+      - "Kl. 5/6, Wortarten: Verb (Konjugation) – Person, Numerus, Tempus, Modus (Indikativ, Imperativ); Adjektiv (Komparation); Personal-, Relativ-, Possessiv-, Demonstrativpronomen (S. 51)"
+    themen: ["tiere-beschreiben (Verb im Präsens)"]
+    verifiziert: true
+
+kandidaten:
+  - "Vorgangsbeschreibung (Arbeitsheft S. 19–20; Lehrplan 3.4 „Vorgangsbeschreibungen“)"
+  - "Meinung begründen / Brief an die Lehrerin (Arbeitsheft S. 21–22; Lehrplan 2.1.4 „Stellung nehmen“, 3.4 „Stellungnahmen“, „persönliche Briefe“)"
+  - "Sachtext lesen mit dem Textknacker (Arbeitsheft S. 23–25; Lehrplan 2.1.2 Lesen)"

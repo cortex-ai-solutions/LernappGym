@@ -4,7 +4,7 @@
 ## Meta
 id: lernapp-gym-1793297694589
 status: dev
-lastUpdate: 2026-11-23
+lastUpdate: 2026-12-06
 monthlyRevenue: 0
 monthlyRunningCost: 0
 
@@ -25,7 +25,10 @@ monthlyRunningCost: 0
 - [x] Arbeitsblatt-Belohnungscode ab 90 % richtig (Lösungsblatt nennt erlaubte Fehler)
 - [x] Neues Thema Römische Zahlen (Lehrplan 2.1.2, Querschnittsaufgabe KB) mit römischer Katze: Römerhelm und Römerumhang
 - [x] Abgleich mit der echten Klassenarbeit: 60 min, 55 BE, AFB ca. 55/35/10, Hinweise und Bewertungsregeln der Schule; neue Aufgaben (Größen mit verschiedenen Einheiten, Ausreißer, Zahlenrätsel, gleichmäßige Zunahme, Runden rückwärts als Paar)
+- [x] Neues Fach Deutsch: „Tiere beschreiben“ (Lehrplan 2.1.4/3.4) – Steckbrief, Sätze aus Stichpunkten, Aufsatz mit Musterlösung und Checkliste, Blätter A–E = 5 Tiere
+- [x] Geschichte im Kartensystem: „Steinzeit und Metallzeit“ (Lehrplan LB II) mit Thüringen-Bezug und Steinzeit-Katze; Lektionen 1–5 als eigene Karte
 - [ ] Neues Thema Maßstab (Lehrbuch 1.10), danach Zahlenstrahl
+- [ ] Deutsch: nächstes Thema (Vorgangsbeschreibung, Meinung begründen oder Sachtext) mit den Eltern abstimmen
 - [ ] 1-Seiten-Test + Lösung mit Seitenlängenprüfung
 - [ ] README für Nicht-Entwickler
 - [ ] Drucken aus der installierten App (PWA) auf dem Pixel prüfen
@@ -35,16 +38,16 @@ monthlyRunningCost: 0
 
 ## Offene Punkte
 🟡 [Mittel] Lehrwerk Latein klären (Mathe: Fundamente der Mathematik 5, geklärt)
-🟢 [Niedrig] Latein- und Geschichts-App (legacy/) in das neue Inhaltsformat migrieren
-🟢 [Niedrig] Lernkatze auch in Latein und Geschichte
+🟢 [Niedrig] Latein-App und Geschichte-Lektionen 1–5 (legacy/) in das neue Inhaltsformat migrieren
+🟢 [Niedrig] Lernkatze auch in Latein (Deutsch und Geschichte haben sie)
 
 ## KPIs
 Technologie: Node.js, YAML-Inhalte, Playwright (PDF), Vanilla-JS-PWA
-Fächer: Mathematik (im Aufbau), Latein + Geschichte (Bestands-Apps)
+Fächer: Mathematik (9 Themen), Deutsch (1 Thema), Geschichte (Steinzeit + Lektionen 1–5), Latein (Bestands-App)
 Repo: https://github.com/cortex-ai-solutions/LernappGym
 URL: https://cortex-ai-solutions.github.io/LernappGym/
 Mathe-Themen: 9 (Kl. 5, Lehrplan 2.1.1, 2.1.2, 2.1.3, 2.1.5)
-Tests: 46 (Römische Zahlen 1–3 999 und 1000 Seeds je Generator, Klassenarbeit über alle 511 Auswahlen, Notenschlüssel der Schule, Bewerten am PC mit Code, Katzen-Motive und Belohnungscodes, 10 mit je 1000 Zufalls-Seeds, PDF-Test, Mobil-/Offline-Test, Update-Test, Elternbericht über zwei Geräte)
+Tests: 55 (Deutsch und Steinzeit je 1000 Seeds und am Handy durchgespielt, Römische Zahlen 1–3 999 und 1000 Seeds je Generator, Klassenarbeit über alle 511 Auswahlen, Notenschlüssel der Schule, Bewerten am PC mit Code, Katzen-Motive und Belohnungscodes, 10 mit je 1000 Zufalls-Seeds, PDF-Test, Mobil-/Offline-Test, Update-Test, Elternbericht über zwei Geräte)
 Mathe-App: https://cortex-ai-solutions.github.io/LernappGym/mathe/
 
 ## Notizen

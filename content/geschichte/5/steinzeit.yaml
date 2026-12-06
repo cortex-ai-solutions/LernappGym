@@ -1,0 +1,168 @@
+fach: geschichte
+klasse: 5
+thema: steinzeit
+titel: "Steinzeit und Metallzeit"
+icon: "🪓"
+reihenfolge: 2
+lehrplanbezug:
+  - "LB II Menschen in vorgeschichtlicher Zeit: erste Menschen; Jäger und Sammler (Feuer, Wohnen, Werkzeuge, Waffen); Wandel zur Jungsteinzeit (Neolithische Revolution); Nutzung von Metallen beurteilen"
+verifiziert: true
+quelle: "Lehrplan Geschichte Gymnasium Thüringen 2026 (in Kraft ab 2026/27 für Kl. 5), Kap. 2.1.2, Lernbereich II, S. 22 – siehe curriculum/geschichte.yaml. Zeitangaben gerundet wie in Schulbüchern üblich."
+erklaerung: |
+  **Die Zeitleiste der Vorgeschichte (Mitteleuropa)**
+
+  | Altsteinzeit | Jungsteinzeit | Bronzezeit | Eisenzeit |
+  |---|---|---|---|
+  | bis ca. 10 000 v. Chr. | ab ca. 5500 v. Chr. | ab ca. 2200 v. Chr. | ab ca. 800 v. Chr. |
+
+  Dazwischen liegt die Mittelsteinzeit. Die ersten Menschen lebten in **Afrika** und breiteten sich von dort über die Erde aus.
+
+  **Altsteinzeit – Jäger und Sammler**
+  - **Nomaden**: Sie ziehen den Tierherden hinterher und wohnen in Zelten aus Fellen.
+  - Sie jagen Mammut, Rentier und Wildpferd und sammeln Beeren, Nüsse und Wurzeln.
+  - Werkzeug: **Faustkeil** aus Feuerstein; Waffen: Speer und Speerschleuder.
+  - **Feuer** wärmt, macht Fleisch gar, gibt Licht und schützt vor wilden Tieren.
+
+  **Jungsteinzeit – die ersten Bauern**
+  - **Neolithische Revolution**: Die Menschen werden **sesshaft**, betreiben **Ackerbau** und **Viehzucht**.
+  - Neu: Dörfer mit Langhäusern, Gefäße aus Ton, geschliffene Steinbeile, Spinnen und **Weben**, Vorräte.
+  - Begonnen hat das im Vorderen Orient (um 9500 v. Chr.), in Thüringen um 5500 v. Chr.
+
+  **Metallzeit**
+  - Erst Kupfer, dann **Bronze** (Kupfer + Zinn), später **Eisen**.
+  - Folgen: bessere Werkzeuge und Waffen, **Handel** über weite Strecken, eigene **Handwerker** – und größere Unterschiede zwischen **arm und reich**.
+
+  **Thüringen:** In **Bilzingsleben** lagerten vor etwa 370 000 Jahren Frühmenschen, bei **Weimar-Ehringsdorf** lebten vor etwa 200 000 Jahren Neandertaler. Viele Funde zeigt das Museum für Ur- und Frühgeschichte Thüringens in Weimar.
+wissenswertes:
+  - "Ötzi wurde 1991 im Eis der Ötztaler Alpen gefunden. Er lebte um 3300 v. Chr. und hatte ein Beil aus Kupfer dabei."
+  - "Die Himmelsscheibe von Nebra (Sachsen-Anhalt) ist die älteste bekannte Darstellung des Sternenhimmels. Sie wurde um 1600 v. Chr. vergraben."
+  - "Der Neandertaler ist nach dem Neandertal bei Düsseldorf benannt. Dort fand man 1856 seine Knochen."
+  - "Bei Leubingen in Thüringen liegt ein Fürstengrab aus der Bronzezeit. Darin lagen Werkzeuge und Waffen aus Bronze und Schmuck aus Gold."
+  - "Die Häuser der ersten Bauern waren bis zu 40 Meter lang. Menschen und Vorräte fanden darin Platz."
+  - "Ein Faustkeil konnte schneiden, schaben, hacken und bohren – ein Taschenmesser der Steinzeit."
+aufgaben:
+  - id: alt-jung
+    bezeichnung: "Altsteinzeit oder Jungsteinzeit?"
+    typ: zuordnung
+    generator: epoche-zuordnen
+    parameter: { epochen: ["A", "J"], haelfte: 0 }
+    anzahl: 6
+    be: 1
+    schwierigkeit: 1
+    prioritaet: 1
+  - id: afrika
+    typ: richtig_falsch
+    frage: "Die ersten Menschen entwickelten sich in Afrika."
+    loesung: true
+    be: 1
+    schwierigkeit: 1
+    prioritaet: 3
+  - id: feuer
+    typ: multiple_choice
+    frage: "Wofür nutzten die Jäger und Sammler das Feuer noch NICHT?"
+    optionen: ["zum Schmelzen von Eisen", "zum Wärmen", "zum Braten von Fleisch", "zum Schutz vor wilden Tieren"]
+    loesung: "zum Schmelzen von Eisen"
+    be: 1
+    schwierigkeit: 1
+    prioritaet: 1
+  - id: hoehlen
+    typ: richtig_falsch
+    frage: "Die Menschen der Altsteinzeit wohnten fast immer tief in Höhlen."
+    loesung: false
+    be: 1
+    schwierigkeit: 1
+    prioritaet: 2
+  - id: begriffe
+    bezeichnung: "Begriffe zur Steinzeit"
+    typ: zuordnung
+    generator: steinzeit-begriffe
+    anzahl: 5
+    be: 2
+    schwierigkeit: 2
+    prioritaet: 1
+  - id: bilzingsleben
+    typ: multiple_choice
+    frage: "In Bilzingsleben (Thüringen) haben Archäologen Lagerplätze von Frühmenschen gefunden. Wie alt sind sie ungefähr?"
+    optionen: ["etwa 370 000 Jahre", "etwa 3700 Jahre", "etwa 370 Jahre", "etwa 37 Millionen Jahre"]
+    loesung: "etwa 370 000 Jahre"
+    be: 1
+    schwierigkeit: 2
+    prioritaet: 2
+  - id: weben
+    typ: richtig_falsch
+    frage: "Schon in der Jungsteinzeit konnten Menschen Stoffe weben."
+    loesung: true
+    be: 1
+    schwierigkeit: 2
+    prioritaet: 2
+  - id: rekonstruktion
+    typ: multiple_choice
+    frage: "Was zeigt eine Rekonstruktionszeichnung von einem Steinzeitdorf?"
+    optionen: ["wie es dort ausgesehen haben könnte – nach dem, was man aus Funden weiß", "ein Foto aus der Steinzeit", "ein Bild, das ein Steinzeitmensch gemalt hat", "eine Fantasie, die mit Funden nichts zu tun hat"]
+    loesung: "wie es dort ausgesehen haben könnte – nach dem, was man aus Funden weiß"
+    be: 1
+    schwierigkeit: 2
+    prioritaet: 3
+  - id: drei-zeiten
+    bezeichnung: "Altsteinzeit, Jungsteinzeit oder Metallzeit?"
+    typ: zuordnung
+    generator: epoche-zuordnen
+    parameter: { haelfte: 1 }
+    anzahl: 5
+    be: 1
+    schwierigkeit: 2
+    prioritaet: 1
+  - id: bronze
+    typ: multiple_choice
+    frage: "Woraus besteht Bronze?"
+    optionen: ["aus Kupfer und Zinn", "aus Eisen und Gold", "aus Stein und Ton", "aus Silber und Holz"]
+    loesung: "aus Kupfer und Zinn"
+    be: 1
+    schwierigkeit: 2
+    prioritaet: 3
+  - id: frueher
+    bezeichnung: "Was war früher?"
+    typ: zeitleiste
+    generator: was-war-frueher
+    anzahl: 3
+    be: 1
+    schwierigkeit: 3
+    prioritaet: 1
+  - id: oetzi
+    typ: multiple_choice
+    frage: "Ötzi ist eine Gletschermumie aus den Alpen. Wann lebte er ungefähr?"
+    optionen: ["um 3300 v. Chr.", "um 33 000 v. Chr.", "um 330 n. Chr.", "um 1330 n. Chr."]
+    loesung: "um 3300 v. Chr."
+    be: 1
+    schwierigkeit: 3
+    prioritaet: 3
+  - id: revolution
+    typ: freitext
+    frage: "Warum nennt man den Übergang zur Jungsteinzeit „Neolithische Revolution“?"
+    frage_web: "Warum nennt man den Übergang zur Jungsteinzeit „Neolithische Revolution“? Wähle die beste Erklärung."
+    optionen:
+      - "Weil sich das Leben grundlegend veränderte: vom Jagen und Sammeln zu Ackerbau, Viehzucht und festen Dörfern."
+      - "Weil es einen großen Krieg zwischen Jägern und Bauern gab."
+      - "Weil die Menschen damals plötzlich das Eisen erfanden."
+      - "Weil die Menschen einen König stürzten."
+    loesung: "Weil sich das Leben grundlegend veränderte: vom Jagen und Sammeln zu Ackerbau, Viehzucht und festen Dörfern."
+    erwartung: "Revolution heißt hier: eine große, grundlegende Veränderung. Die Menschen wurden sesshaft, bauten Getreide an, hielten Tiere und lebten in Dörfern. Das geschah nicht an einem Tag, sondern über viele Generationen."
+    zeilen: 3
+    be: 2
+    schwierigkeit: 3
+    prioritaet: 1
+  - id: metalle
+    typ: freitext
+    frage: "Wie veränderte die Nutzung von Metallen das Leben der Menschen? Nenne Vorteile und Nachteile."
+    frage_web: "Wie veränderte die Nutzung von Metallen das Leben der Menschen? Wähle die beste Antwort."
+    optionen:
+      - "Werkzeuge und Waffen wurden besser, Handel und Handwerker entstanden – aber die Unterschiede zwischen arm und reich wurden größer."
+      - "Gar nicht, denn Metall diente nur als Schmuck."
+      - "Die Menschen wurden wieder zu Jägern und Sammlern."
+      - "Alle Menschen wurden gleich reich."
+    loesung: "Werkzeuge und Waffen wurden besser, Handel und Handwerker entstanden – aber die Unterschiede zwischen arm und reich wurden größer."
+    erwartung: "Vorteile: härtere, schärfere Werkzeuge und Waffen; neue Berufe wie der Bronzegießer; Handel über weite Strecken, weil Kupfer und vor allem Zinn selten sind. Nachteile: Wer Metall besaß, war reich und mächtig – die Unterschiede zwischen den Menschen wurden größer, und es gab Streit um Rohstoffe."
+    zeilen: 3
+    be: 3
+    schwierigkeit: 3
+    prioritaet: 1

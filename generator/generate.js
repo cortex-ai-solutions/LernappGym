@@ -33,7 +33,8 @@ function instanz(aufgabe, seed) {
     if (!g) throw new Error(`Aufgabe "${aufgabe.id}": Generator "${aufgabe.generator}" unbekannt`);
     const p = { ...(aufgabe.parameter || {}), anzahl: aufgabe.anzahl };
     g.pruefe(p);
-    inhalt = g.erzeuge(p, makeRng(hashString(`${seed}|${aufgabe.id}`)));
+    // dritter Wert: die Variante selbst, damit alle Aufgaben eines Blatts dasselbe Tier o. Ä. wählen können
+    inhalt = g.erzeuge(p, makeRng(hashString(`${seed}|${aufgabe.id}`)), { seed: String(seed) });
   } else {
     inhalt = feste(aufgabe);
   }

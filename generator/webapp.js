@@ -16,13 +16,17 @@ const DOCS = path.join(ROOT, 'docs');
 const TPL = path.join(ROOT, 'templates');
 const THEME = '#002B36';
 
-// Fächer mit eigener Generator-App; Latein und Geschichte laufen vorerst als Bestands-Apps (legacy/)
+// Fächer mit eigener Generator-App; Latein läuft vorerst als Bestands-App (legacy/).
+// Geschichte hat Themenkarten; die fünf früheren Lektionen (Bestands-App) hängen als eigene Karte darunter.
 const FAECHER = [
   { id: 'mathematik', ordner: 'mathe', titel: 'Mathematik', icon: '🧮', info: 'Üben und Arbeitsblätter je Thema' },
+  { id: 'deutsch', ordner: 'deutsch', titel: 'Deutsch', icon: '✏️', info: 'Schreiben üben, Arbeitsblätter je Thema' },
+  { id: 'geschichte', ordner: 'geschichte', titel: 'Geschichte', icon: '📜', info: 'Steinzeit und die ersten Lektionen',
+    extra: { href: 'lektionen/', icon: '📚', titel: 'Lektionen 1–5', info: 'Was ist Geschichte?, Quellen, Zeitrechnung, Ägypten, Antike – mit Quiz und Karteikarten' } },
 ];
 const BESTAND = [
-  { ordner: 'latein', titel: 'Latein', icon: '🦉', info: 'Vokabeln, Grammatik, Römer', quelle: 'LATINA_App.html' },
-  { ordner: 'geschichte', titel: 'Geschichte', icon: '📜', info: 'Lektionen, Quiz, Karteikarten', quelle: 'geschichte-lernapp.html' },
+  { ordner: 'latein', titel: 'Latein', icon: '🦉', info: 'Vokabeln, Grammatik, Römer', quelle: 'LATINA_App.html', start: true, prefix: '../' },
+  { ordner: 'geschichte/lektionen', titel: 'Geschichte – Lektionen 1–5', quelle: 'geschichte-lernapp.html', start: false, prefix: '../../', zurueck: { href: '../', text: '← Geschichte' } },
 ];
 
 const SCHRIFTEN = [
@@ -134,8 +138,9 @@ function titelKatalog() {
   }
   // Geschichte: Lektionen aus der Bestands-App lesen (id, week, title stehen dort direkt untereinander)
   const ge = fs.readFileSync(path.join(ROOT, 'legacy', 'geschichte-lernapp.html'), 'utf8');
-  katalog.geschichte = Object.fromEntries([...ge.matchAll(/id: "(l\d+)",\s*week: \d+,\s*title: "([^"]+)"/g)].map((m) => [m[1], m[2]]));
-  if (!Object.keys(katalog.geschichte).length) throw new Error('Geschichte: keine Lektionstitel gefunden');
+  const lektionen = Object.fromEntries([...ge.matchAll(/id: "(l\d+)",\s*week: \d+,\s*title: "([^"]+)"/g)].map((m) => [m[1], m[2]]));
+  if (!Object.keys(lektionen).length) throw new Error('Geschichte: keine Lektionstitel gefunden');
+  katalog.geschichte = { ...lektionen, ...(katalog.geschichte || {}) };
   return katalog;
 }
 
@@ -237,7 +242,7 @@ ${updateBanner('../')}</body></html>`;
 }
 
 function fachSeite(fach, lwBundle) {
-  const daten = { id: fach.id, titel: fach.titel, themen: ladeFach(fach.id, '../'), uebergreifend: ladeUebergreifend(fach.id) };
+  const daten = { id: fach.id, titel: fach.titel, themen: ladeFach(fach.id, '../'), uebergreifend: ladeUebergreifend(fach.id), extra: fach.extra || null };
   return `${kopf({ titel: `${fach.titel} – LERNWERK`, prefix: '../', beschreibung: `${fach.titel} üben, Klasse 5` })}
 <body><div id="app"><p class="wrap">Die App wird geladen …</p></div>
 <noscript><p class="wrap">Bitte JavaScript aktivieren.</p></noscript>
@@ -259,10 +264,10 @@ ${updateBanner('../')}</body></html>`;
 }
 
 function startSeite() {
-  const karten = [...FAECHER.map((f) => ({ ...f, href: `${f.ordner}/` })), ...BESTAND.map((b) => ({ ...b, href: `${b.ordner}/` }))]
+  const karten = [...FAECHER.map((f) => ({ ...f, href: `${f.ordner}/` })), ...BESTAND.filter((b) => b.start).map((b) => ({ ...b, href: `${b.ordner}/` }))]
     .map((f) => `<a class="thema" href="${f.href}" style="display:block;text-decoration:none;color:inherit"><div class="thema-kopf"><span class="thema-icon" aria-hidden="true">${f.icon}</span><div><h2>${esc(f.titel)}</h2><div class="meta">${esc(f.info)}</div></div></div></a>`)
     .join('\n');
-  return `${kopf({ titel: 'LERNWERK – Lernen Klasse 5', prefix: '', beschreibung: 'Üben für Klasse 5: Mathematik, Latein, Geschichte' })}
+  return `${kopf({ titel: 'LERNWERK – Lernen Klasse 5', prefix: '', beschreibung: 'Üben für Klasse 5: Mathematik, Deutsch, Geschichte, Latein' })}
 <body><div class="wrap"><header style="margin:20px 0 22px"><h1 class="gold" style="font-size:32px;letter-spacing:.05em">LERNWERK</h1>
 <p class="hallo" id="hallo">Üben für Klasse 5 – such dir ein Fach aus!</p></header>
 <section class="katze-karte" id="katze-karte" hidden></section>
@@ -390,8 +395,9 @@ async function baueWeb() {
     const ende = html.lastIndexOf('</body>');
     if (anfang < 0 || ende < 0) throw new Error(`${b.quelle}: <body> oder </body> fehlt`);
     const nachBody = html.indexOf('>', anfang) + 1;
+    const zurueck = b.zurueck ? `<a href="${b.zurueck.href}" style="display:inline-block;margin:10px 14px 0;padding:10px 4px;min-height:44px;font:600 15px Inter,system-ui,sans-serif;color:inherit;text-decoration:none">${esc(b.zurueck.text)}</a>` : '';
     fs.writeFileSync(path.join(DOCS, b.ordner, 'index.html'),
-      html.slice(0, nachBody) + lernwerkSkript({ nameFragen: true }) + html.slice(nachBody, ende) + updateBanner('../') + html.slice(ende));
+      html.slice(0, nachBody) + lernwerkSkript({ nameFragen: true }) + zurueck + html.slice(nachBody, ende) + updateBanner(b.prefix) + html.slice(ende));
   }
   fs.mkdirSync(path.join(DOCS, 'eltern'), { recursive: true });
   fs.writeFileSync(path.join(DOCS, 'eltern', 'index.html'), elternSeite());

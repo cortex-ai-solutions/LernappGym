@@ -1,11 +1,17 @@
 // Offline-Cache für LERNWERK – automatisch erzeugt von generator/webapp.js
-const CACHE = 'lernwerk-339a6f112f';
+const CACHE = 'lernwerk-c21b4111aa';
 const DATEIEN = [
   "./",
+  "deutsch/",
   "eltern/",
   "geschichte/",
+  "geschichte/lektionen/",
   "latein/",
   "mathe/",
+  "blaetter/deutsch/tiere-beschreiben_A.pdf",
+  "blaetter/deutsch/tiere-beschreiben_A_loesung.pdf",
+  "blaetter/geschichte/steinzeit_A.pdf",
+  "blaetter/geschichte/steinzeit_A_loesung.pdf",
   "blaetter/mathematik/daten-diagramme_A.pdf",
   "blaetter/mathematik/daten-diagramme_A_loesung.pdf",
   "blaetter/mathematik/grosse-zahlen_A.pdf",
@@ -24,6 +30,8 @@ const DATEIEN = [
   "blaetter/mathematik/sachaufgaben_A_loesung.pdf",
   "blaetter/mathematik/zeit_A.pdf",
   "blaetter/mathematik/zeit_A_loesung.pdf",
+  "deutsch/index.html",
+  "deutsch/klassenarbeit.html",
   "eltern/index.html",
   "fonts/inter-latin-400-normal.woff2",
   "fonts/inter-latin-500-normal.woff2",
@@ -34,6 +42,8 @@ const DATEIEN = [
   "fonts/montserrat-latin-600-normal.woff2",
   "fonts/montserrat-latin-700-normal.woff2",
   "geschichte/index.html",
+  "geschichte/klassenarbeit.html",
+  "geschichte/lektionen/index.html",
   "icons/icon-192.png",
   "icons/icon-512.png",
   "icons/icon.svg",

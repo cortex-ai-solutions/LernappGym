@@ -224,8 +224,8 @@ test('Elternbericht: Kind übt Mathe, Latein, Geschichte → Link → Elternansi
       assert.ok(i < 20, 'Latein-Lektion endet nicht');
     }
 
-    // Geschichte: Quiz der 1. Lektion, immer die erste Antwort
-    await page.goto(`${basis}geschichte/`);
+    // Geschichte: Quiz der 1. Lektion (frühere Lektionen, eigene Seite), immer die erste Antwort
+    await page.goto(`${basis}geschichte/lektionen/`);
     await page.click('text=Was ist Geschichte?');
     await page.click('.tab-btn:has-text("Quiz")');
     while (await page.$('.opt')) {
@@ -300,6 +300,70 @@ test('Elternbericht: Kind übt Mathe, Latein, Geschichte → Link → Elternansi
   }
 });
 
+test('Webapp: Deutsch und Geschichte durchspielen, Steinzeit-Katze, frühere Lektionen erreichbar', { timeout: 180000 }, async () => {
+  const s = await server();
+  const basis = `http://127.0.0.1:${s.address().port}/LernappGym/`;
+  const browser = await chromium.launch();
+  const context = await browser.newContext({ viewport: { width: 393, height: 851 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'de-DE' });
+  await context.addInitScript(() => {
+    if (localStorage.getItem('lernwerk_profil')) return;
+    localStorage.setItem('lernwerk_profil', JSON.stringify({ id: 'test', name: 'Testkind' }));
+    localStorage.setItem('lernwerk_katze_v1', JSON.stringify({ name: 'Mimi' }));
+  });
+  const page = await context.newPage();
+  const fehler = [];
+  page.on('pageerror', (e) => fehler.push(e.message));
+  page.on('console', (m) => { if (m.type() === 'error') fehler.push(m.text()); });
+  try {
+    await page.goto(basis);
+    for (const href of ['mathe/', 'deutsch/', 'geschichte/', 'latein/']) assert.ok(await page.$(`a[href="${href}"]`), `Startseite: ${href} fehlt`);
+    assert.strictEqual(await page.$('a[href="geschichte/lektionen/"]'), null, 'Lektionen 1–5 hängen unter Geschichte, nicht auf der Startseite');
+    for (const [ordner, fach] of [['deutsch', 'deutsch'], ['geschichte', 'geschichte']]) {
+      await page.goto(`${basis}${ordner}/`);
+      await page.waitForSelector('[data-thema]');
+      const themen = await page.$$eval('[data-thema]', (els) => els.map((e) => e.dataset.thema));
+      for (const thema of themen) {
+        const karte = `[data-thema="${thema}"]`;
+        await page.click(`${karte} [data-aktion="druck"][data-rolle="blatt"]`);
+        const blaetter = await page.$$eval(`${karte} .druck-liste a`, (as) => as.map((a) => a.getAttribute('href')));
+        assert.strictEqual(blaetter.length, 5, `${fach}/${thema}: Blätter A–E`);
+        for (const b of blaetter) assert.ok(fs.existsSync(path.join(DOCS, ordner, b)), `${fach}/${thema}: ${b} fehlt`);
+        await page.click(`${karte} [data-aktion="ueben"]`);
+        let n = 0;
+        while (await page.$('.lektion')) {
+          await page.waitForSelector('.uebung');
+          const breite = await page.evaluate(() => document.documentElement.scrollWidth);
+          assert.ok(breite <= 393, `${fach}/${thema}, Übung ${n + 1}: Seite ${breite} px breit`);
+          await beantworte(page, true);
+          await page.waitForSelector('#weiter');
+          const t = await page.evaluate(() => window.LERNWERK_TEST.loesung());
+          if (t.eingabe !== 'paare') assert.match(await page.getAttribute('#leiste', 'class'), /ok/, `${fach}/${thema}, Übung ${n + 1} (${t.eingabe})`);
+          await page.click('#weiter');
+          assert.ok(++n < 40, 'Lektion endet nicht');
+        }
+        await page.waitForSelector('.ende');
+        assert.match(await page.textContent('.ende h1'), /Geschafft/, `${fach}/${thema}`);
+        await page.click('#uebersicht');
+        await page.waitForSelector('[data-thema]');
+      }
+    }
+    const stand = await page.evaluate(() => JSON.parse(localStorage.getItem('lernwerk_v1')));
+    assert.strictEqual(stand.themen['deutsch/tiere-beschreiben'].sterne, 3);
+    assert.strictEqual(stand.themen['geschichte/steinzeit'].sterne, 3);
+    const frei = await page.evaluate(() => JSON.parse(localStorage.getItem('lernwerk_katze_v1')).frei);
+    for (const id of ['kopf:stirnband', 'hals:fellumhang', 'motiv:geschichte/steinzeit:3', 'motiv:deutsch/tiere-beschreiben:3']) assert.ok(frei.includes(id), `${id} nicht freigeschaltet`);
+    // Geschichte: Karte „Lektionen 1–5“ führt zur früheren App und zurück
+    await page.click('a[href="lektionen/"]');
+    await page.waitForSelector('text=Was ist Geschichte?');
+    await page.click('text=← Geschichte');
+    await page.waitForSelector('[data-thema="steinzeit"]');
+    assert.deepStrictEqual(fehler, [], 'keine JavaScript-Fehler');
+  } finally {
+    await browser.close();
+    s.close();
+  }
+});
+
 test('Webapp: neue Version wird per Banner angeboten und nach Tippen geladen', { timeout: 60000 }, async () => {
   const s = await server();
   const basis = `http://127.0.0.1:${s.address().port}/LernappGym/`;
@@ -311,7 +375,7 @@ test('Webapp: neue Version wird per Banner angeboten und nach Tippen geladen', {
   });
   const page = await context.newPage();
   try {
-    for (const seite of ['', 'mathe/', 'latein/', 'geschichte/', 'eltern/']) {
+    for (const seite of ['', 'mathe/', 'deutsch/', 'latein/', 'geschichte/', 'geschichte/lektionen/', 'eltern/']) {
       await page.goto(basis + seite);
       await page.evaluate(() => navigator.serviceWorker.ready);
       assert.ok(await page.$('#update-banner[hidden]'), `${seite || 'Start'}: Banner fehlt oder ist beim ersten Besuch sichtbar`);

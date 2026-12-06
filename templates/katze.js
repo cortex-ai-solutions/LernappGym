@@ -52,6 +52,9 @@
       rand: '<path d="M46 84 Q46 34 100 38 Q154 34 154 84" fill="none" stroke-width="18"/>', bild: lorbeer() },
     roemerhelm: { titel: 'Römerhelm', icon: '🏛️', hinweis: '„Römische Zahlen“ einmal schaffen', bedingung: function (e) { return e.sterne['mathematik/roemische-zahlen'] >= 1; },
       rand: '<path d="M50 72 Q50 20 100 18 Q150 20 150 72 Z"/><path d="M64 37 Q100 -36 136 37 Z"/>', bild: roemerhelm() },
+    // Steinzeit-Katze: gewebtes Stirnband (Weben kam in der Jungsteinzeit auf)
+    stirnband: { titel: 'Gewebtes Stirnband', icon: '🧵', hinweis: '3 Sterne bei „Steinzeit und Metallzeit“', bedingung: function (e) { return e.sterne['geschichte/steinzeit'] >= 3; },
+      rand: '<path d="M46 58 Q100 40 154 58 L154 74 Q100 56 46 74 Z"/>', bild: stirnband() },
     krone: { titel: 'Krone', icon: '👑', hinweis: 'Belohnungscode für ein Arbeitsblatt (ab 90 % richtig) einlösen', bedingung: function (e) { return e.codes >= 1; },
       rand: '<path d="M70 54 L70 20 L85 34 L100 14 L115 34 L130 20 L130 54 Z"/>',
       bild: '<path d="M70 54 L70 22 L85 36 L100 16 L115 36 L130 22 L130 54 Z" fill="' + GOLD + '" stroke="' + GOLD_DUNKEL + '" stroke-width="2.5" stroke-linejoin="round"/>' +
@@ -75,15 +78,21 @@
         '<path d="M60 140 L56 164 M68 138 L65 166" stroke="#8a2119" stroke-width="2" stroke-linecap="round"/>' +
         '<path d="' + BAND + '" fill="#b8322a" stroke="' + LINIE + '" stroke-width="2.5" stroke-linejoin="round"/>' +
         '<circle cx="72" cy="131" r="7" fill="' + GOLD + '" stroke="' + GOLD_DUNKEL + '" stroke-width="2.2"/><circle cx="72" cy="131" r="2.6" fill="' + GOLD_DUNKEL + '"/>' },
+    fellumhang: { titel: 'Fellumhang', icon: '🦣', hinweis: '„Steinzeit und Metallzeit“ einmal schaffen', bedingung: function (e) { return e.sterne['geschichte/steinzeit'] >= 1; },
+      rand: '<path d="' + BAND + '"/><path d="M60 126 L44 170 L80 166 L80 134 Z M140 126 L156 170 L120 166 L120 134 Z"/>', bild: fellumhang() },
   };
   // Album: ein Requisit je Thema. Kommt ein Thema dazu, hier ein Motiv eintragen (ein Test prüft das).
   var MOTIV = {
     'mathematik/grosse-zahlen': 'schild', 'mathematik/runden': 'zielscheibe', 'mathematik/grundrechenarten': 'tafel',
     'mathematik/sachaufgaben': 'buch', 'mathematik/daten-diagramme': 'diagramm', 'mathematik/laengen-massen': 'lineal',
     'mathematik/zeit': 'uhr', 'mathematik/kommazahlen': 'komma', 'mathematik/roemische-zahlen': 'steintafel',
+    'deutsch/tiere-beschreiben': 'steckbrief', 'geschichte/steinzeit': 'faustkeil',
   };
-  // Verkleidung der Katze auf den Album-Bildern eines Themas (optional): die „römische Katze“
-  var MOTIV_KOSTUEM = { 'mathematik/roemische-zahlen': { kopf: 'roemerhelm', hals: 'umhang' } };
+  // Verkleidung der Katze auf den Album-Bildern eines Themas (optional): die „römische Katze“, die Steinzeit-Katze
+  var MOTIV_KOSTUEM = {
+    'mathematik/roemische-zahlen': { kopf: 'roemerhelm', hals: 'umhang' },
+    'geschichte/steinzeit': { kopf: 'stirnband', hals: 'fellumhang' },
+  };
   var REQUISITEN = {
     herz: '<path d="M100 172 C76 156 78 136 92 138 C97 139 100 144 100 147 C100 144 103 139 108 138 C122 136 124 156 100 172 Z" fill="#e0607a" stroke="' + LINIE + '" stroke-width="2.5" stroke-linejoin="round"/>',
     schild: '<rect x="58" y="134" width="84" height="32" rx="6" fill="#f6eedf" stroke="' + GOLD_DUNKEL + '" stroke-width="3"/><text x="100" y="155.5" text-anchor="middle" font-size="13" font-weight="700" fill="#5a3e00" font-family="system-ui,sans-serif">1 000 000</text>',
@@ -106,6 +115,14 @@
     steintafel: '<rect x="58" y="132" width="84" height="36" rx="5" fill="#d8d2c6" stroke="#6b6458" stroke-width="3"/>' +
       '<path d="M64 140 h6 M130 160 h6 M66 162 l5 -3" stroke="#a9a193" stroke-width="1.6" stroke-linecap="round"/>' +
       '<text x="100" y="156" text-anchor="middle" font-size="16" font-weight="700" letter-spacing="1" fill="#3d372f" font-family="Georgia,serif">MMXXVI</text>',
+    // Steckbrief-Zettel mit Zeilen und Bleistift (Deutsch: Tiere beschreiben)
+    steckbrief: '<rect x="58" y="130" width="84" height="40" rx="4" fill="#f6eedf" stroke="' + GOLD_DUNKEL + '" stroke-width="3"/>' +
+      '<text x="66" y="143" font-size="9.5" font-weight="700" fill="#5a3e00" font-family="system-ui,sans-serif">STECKBRIEF</text>' +
+      '<path d="M66 151 H120 M66 158 H112 M66 165 H118" stroke="#b8a888" stroke-width="2" stroke-linecap="round"/>' +
+      '<path d="M124 168 L140 140" stroke="#e3a43c" stroke-width="5" stroke-linecap="round"/><path d="M124 168 L122 172 L127 170 Z" fill="' + LINIE + '"/>',
+    // Faustkeil aus Feuerstein mit Schlagkanten (Geschichte: Steinzeit)
+    faustkeil: '<path d="M100 126 Q120 146 114 166 Q100 176 86 166 Q80 146 100 126 Z" fill="#a8977d" stroke="#5f5546" stroke-width="3" stroke-linejoin="round"/>' +
+      '<path d="M100 132 L95 146 L104 156 L97 168 M108 144 L102 150 M90 152 L95 158" fill="none" stroke="#7a6c57" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
     stern: stern(100, 150, 24, GOLD, GOLD_DUNKEL),
   };
   // Pokale für die Klassenarbeit (Code der Eltern): Note 1 Gold, 2 Silber, 3 Bronze
@@ -242,7 +259,7 @@
     return '<svg class="katze" viewBox="0 0 200 200" aria-hidden="true" focusable="false"><g' + kl + '>' + s.join('') + '</g></svg>';
   }
   var SCHWANZ = 'M140 162 C180 162 184 120 164 106';
-  var BREIT = ['schild', 'tafel', 'buch', 'diagramm', 'steintafel']; // Pfoten halten diese Requisiten von unten an den Ecken
+  var BREIT = ['schild', 'tafel', 'buch', 'diagramm', 'steintafel', 'steckbrief']; // Pfoten halten diese Requisiten von unten an den Ecken
   var OHREN = '<path d="M54 72 L49 30 Q50 22 58 26 L88 45 Z"/><path d="M146 72 L151 30 Q150 22 142 26 L112 45 Z"/>';
   // Kuscheldecke mit flauschigem Rand: kleine Bögen entlang einer flachen Kurve
   var DECKE = (function () {
@@ -276,6 +293,31 @@
       b += '<circle cx="' + (66 + 7.5 * Math.cos(w)).toFixed(1) + '" cy="' + (48 + 7.5 * Math.sin(w)).toFixed(1) + '" r="6" fill="#fff4f6" stroke="' + LINIE + '" stroke-width="1.5"/>';
     }
     return b + '<circle cx="66" cy="48" r="4.5" fill="#f2c94c" stroke="' + LINIE + '" stroke-width="1.5"/>';
+  }
+  // Stirnband aus gewebtem Stoff: Leinen mit rotem Zickzackmuster
+  function stirnband() {
+    var zick = 'M52 62';
+    for (var i = 1; i <= 12; i++) zick += ' L' + (52 + i * 8) + ' ' + (i % 2 ? 66 : 60).toFixed(0);
+    return '<path d="M48 60 Q100 42 152 60 L152 72 Q100 54 48 72 Z" fill="#e6d8b8" stroke="' + LINIE + '" stroke-width="2.5" stroke-linejoin="round"/>' +
+      '<path d="' + zick + '" transform="translate(0 -3) scale(1 0.98)" fill="none" stroke="#b8322a" stroke-width="2" stroke-linejoin="round" opacity=".85"/>' +
+      '<path d="M152 64 L162 78 M152 68 L158 84" stroke="#e6d8b8" stroke-width="4" stroke-linecap="round"/>' +
+      '<path d="M152 64 L162 78 M152 68 L158 84" stroke="' + LINIE + '" stroke-width="1.2" stroke-linecap="round" opacity=".6"/>';
+  }
+  // Fellumhang: braunes Fell mit Flecken und zottigem Saum, vorn mit einer Knochennadel geschlossen
+  function fellumhang() {
+    var fell = '#8a6a45', dunkel = '#5e4630';
+    // zottiger Saum: Zacken von x0 nach x1 (in beide Richtungen) auf Höhe y
+    var saum = function (x0, x1, y) {
+      var d = '', schritt = x1 > x0 ? 6 : -6;
+      for (var x = x0; schritt > 0 ? x < x1 : x > x1; x += schritt) d += ' L' + (x + schritt / 2) + ' ' + (y + 5) + ' L' + (x + schritt) + ' ' + y;
+      return d;
+    };
+    return '<path d="M60 126 L46 166' + saum(46, 80, 166) + ' L80 134 Z" fill="' + fell + '" stroke="' + LINIE + '" stroke-width="2.5" stroke-linejoin="round"/>' +
+      '<path d="M140 126 L154 166' + saum(154, 120, 166) + ' L120 134 Z" fill="' + fell + '" stroke="' + LINIE + '" stroke-width="2.5" stroke-linejoin="round"/>' +
+      '<circle cx="62" cy="150" r="3.5" fill="' + dunkel + '"/><circle cx="70" cy="160" r="2.5" fill="' + dunkel + '"/><circle cx="136" cy="148" r="3" fill="' + dunkel + '"/><circle cx="130" cy="158" r="3.5" fill="' + dunkel + '"/>' +
+      '<path d="' + BAND + '" fill="' + fell + '" stroke="' + LINIE + '" stroke-width="2.5" stroke-linejoin="round"/>' +
+      '<path d="M70 128 l3 5 M86 133 l2 5 M114 133 l-2 5 M130 128 l-3 5" stroke="' + dunkel + '" stroke-width="2" stroke-linecap="round"/>' +
+      '<path d="M92 137 L110 131" stroke="#f3ead6" stroke-width="5" stroke-linecap="round"/><circle cx="92" cy="137" r="3.5" fill="#f3ead6" stroke="' + LINIE + '" stroke-width="1.5"/><circle cx="110" cy="131" r="3.5" fill="#f3ead6" stroke="' + LINIE + '" stroke-width="1.5"/>';
   }
   function lorbeer() {
     var b = '';

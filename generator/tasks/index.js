@@ -9,6 +9,8 @@ const MODULE = [
   require('./math/kommazahlen'),
   require('./math/anspruchsvoll'),
   require('./math/roemisch'),
+  require('./deutsch/tiere'),
+  require('./geschichte/steinzeit'),
 ];
 
 const GENERATOREN = {};

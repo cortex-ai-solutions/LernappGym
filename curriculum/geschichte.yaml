@@ -1,0 +1,47 @@
+# Lehrplan-Extrakt Geschichte, Gymnasium Thüringen, Klassenstufen 5/6
+# Wörtliche Auszüge (aus dem PDF gelesen am 2026-12-06).
+fach: geschichte
+schulart: gymnasium
+quelle:
+  titel: "Lehrplan für das Gymnasium – Geschichte 2026 (Erprobungsfassung)"
+  herausgeber: "Thüringer Ministerium für Bildung, Wissenschaft und Kultur"
+  datei: "https://www.schulportal-thueringen.de/tip/resources/medien/68523?dateiname=LP_Geschichte_GY_Erprobung_2026-08-14.pdf"
+  stand_datei: 2026-08-14
+  abgerufen: 2026-12-06
+  inkraftsetzung: "Schuljahr 2026/27 für die Klassenstufen 5, 6, 11 und 12"
+  seiten: "20–23 (Kap. 2.1)"
+hinweise:
+  - "Lehrbuch der Klasse laut Leihschein 2026/27: „Anno new 1“ (Westermann). Nicht eingesehen, nichts übernommen."
+  - "Im Unterricht gehörte ein Museumsbesuch zur Ur- und Frühgeschichte mit einem Workshop „Weben“ dazu. Daraus: Thüringen-Bezug und Weben im Thema Steinzeit."
+  - "Die Lektionen 1–5 der früheren Geschichts-App (legacy/geschichte-lernapp.html) decken Lernbereich I und III ab (Was ist Geschichte?, Quellen, Zeitrechnung, Ägypten) sowie einen Ausblick auf die Antike."
+  - "Thüringer Fundorte (Bilzingsleben, Weimar-Ehringsdorf, Leubingen) nennt der Lehrplan nicht; sie sind Beispiele für „Spuren und Überlieferungen aus der Vergangenheit in ihrem Lebensumfeld entdecken“ (2.1.1, S. 22)."
+
+klassenstufe: "5/6"
+uebergreifend:
+  seite: 22
+  zitat: "zeitliche und räumliche Einordnung der in allen Lernbereichen thematisierten Sachverhalte; Einführung in die Möglichkeiten der Periodisierung von Geschichte"
+lernbereiche:
+  - nr: "I"
+    titel: "Begegnung mit dem Unterrichtsfach Geschichte"
+    seite: 22
+    zitate:
+      - "Geschichte als Erinnerung an die Vergangenheit und Wissenschaft beschreiben,"
+      - "Quellenarten und Darstellungen voneinander unterscheiden. (MB)"
+    themen: ["legacy l1, l2, l3"]
+  - nr: "II"
+    titel: "Menschen in vorgeschichtlicher Zeit"
+    seite: 22
+    zitate:
+      - "die Entwicklung und Verbreitung der ersten Menschen beschreiben,"
+      - "Überlebensstrategien und Kultur der Jäger und Sammler, z. B. die Beherrschung des Feuers, Wohnen sowie Werkzeug- und Waffentechnik, erklären,"
+      - "den Wandel von der Altsteinzeit zur Jungsteinzeit darstellen (Neolithische Revolution) und die Lebensumstände anhand von Rekonstruktionszeichnungen vergleichen, (BNE)"
+      - "die Veränderung im Leben der Menschen durch die Nutzung von Metallen beurteilen."
+    themen: ["steinzeit"]
+    verifiziert: true
+  - nr: "III"
+    titel: "Ägypten – Beispiel einer Frühen Hochkultur"
+    seite: 22
+    themen: ["legacy l4"]
+  - nr: "IV und V"
+    seite: 23
+    zitat: "Hinweis: Die inhaltliche Auswahl aus den Lernbereichen IV und V und eine entsprechende Schwerpunktsetzung obliegt der pädagogischen Verantwortung der Lehrkraft …"

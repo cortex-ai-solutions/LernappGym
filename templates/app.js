@@ -112,6 +112,9 @@
           ? '<label class="ka-wahl"><input type="checkbox" data-ka="' + t.thema + '"' + (KA.themen.indexOf(t.thema) >= 0 ? ' checked' : '') + '> 📝 In die Klassenarbeit</label>' : '') +
         '</article>';
     }).join('');
+    // Zusatzkarte, z. B. Geschichte: die früheren Lektionen (eigene Seite mit Quiz und Karteikarten)
+    var x = FACH.extra;
+    if (x) karten += '<a class="thema" href="' + esc(x.href) + '" style="display:block;text-decoration:none;color:inherit"><div class="thema-kopf"><span class="thema-icon" aria-hidden="true">' + x.icon + '</span><div><h2>' + esc(x.titel) + '</h2><div class="meta">' + esc(x.info) + '</div></div></div></a>';
     app.innerHTML = '<div class="wrap">' +
       '<header class="kopf"><a class="zurueck" href="../" aria-label="Zur Fächerwahl">←</a><h1 class="gold">' + esc(FACH.titel) + '</h1>' +
       '<div class="chips"><span class="chip" title="Tage in Folge">🔥 ' + streakAktuell() + '</span><span class="chip" title="Erfahrungspunkte">⭐ ' + stand.xp + '</span></div></header>' +
@@ -429,8 +432,9 @@
       koerper += (f.label ? '<p class="label">' + esc(f.label) + '</p>' : '') + '<div class="felder">' + t.felder.map(function (e, i) {
         return '<label class="feld"><input class="eingabe" data-i="' + i + '" autocomplete="off" inputmode="numeric" aria-label="' + esc(e) + '"><span class="einheit">' + esc(e) + '</span></label>';
       }).join('') + '</div>';
-    } else if (t.eingabe === 'wahl' || t.eingabe === 'richtig_falsch' || t.eingabe === 'begruendung') {
-      // Begründung: auf Papier frei geschrieben, hier die passende Erklärung wählen
+    } else if (t.eingabe === 'wahl' || t.eingabe === 'richtig_falsch' || t.eingabe === 'begruendung' || t.eingabe === 'kategorie') {
+      // Begründung: auf Papier frei geschrieben, hier die passende Erklärung wählen.
+      // Kategorie: auf Papier ein Kennbuchstabe im Kästchen, hier die Kategorie antippen
       var opts = t.eingabe === 'richtig_falsch' ? ['richtig', 'falsch'] : t.optionen;
       var zeichen = opts.every(function (o) { return String(o).length <= 2; });
       var spalten = zeichen && opts.length === 3 ? ' drei' : opts.length <= 4 && (zeichen || t.eingabe === 'richtig_falsch') ? ' zwei' : '';
