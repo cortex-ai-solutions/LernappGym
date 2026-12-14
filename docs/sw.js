@@ -1,5 +1,5 @@
 // Offline-Cache für LERNWERK – automatisch erzeugt von generator/webapp.js
-const CACHE = 'lernwerk-c21b4111aa';
+const CACHE = 'lernwerk-612b15250b';
 const DATEIEN = [
   "./",
   "deutsch/",
@@ -22,6 +22,8 @@ const DATEIEN = [
   "blaetter/mathematik/kommazahlen_A_loesung.pdf",
   "blaetter/mathematik/laengen-massen_A.pdf",
   "blaetter/mathematik/laengen-massen_A_loesung.pdf",
+  "blaetter/mathematik/rechenregeln_A.pdf",
+  "blaetter/mathematik/rechenregeln_A_loesung.pdf",
   "blaetter/mathematik/roemische-zahlen_A.pdf",
   "blaetter/mathematik/roemische-zahlen_A_loesung.pdf",
   "blaetter/mathematik/runden_A.pdf",

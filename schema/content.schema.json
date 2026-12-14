@@ -36,6 +36,22 @@
       "minItems": 1,
       "items": { "$ref": "#/definitions/aufgabe" }
     },
+    "blaetter": {
+      "description": "Eigene Arbeitsblätter je Variante, z. B. A–G mit steigender Schwierigkeit. Ohne diesen Abschnitt entstehen die Blätter A–E aus „aufgaben“.",
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 10,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["variante", "titel", "aufgaben"],
+        "properties": {
+          "variante": { "type": "string", "pattern": "^[A-Z]$" },
+          "titel": { "type": "string", "minLength": 3, "maxLength": 40 },
+          "aufgaben": { "type": "array", "minItems": 6, "maxItems": 10, "items": { "$ref": "#/definitions/aufgabe" } }
+        }
+      }
+    },
     "klassenarbeit": {
       "description": "Anspruchsvollere Aufgaben für Klassenarbeiten. be gilt für die ganze Aufgabe, afb ist Pflicht.",
       "type": "array",

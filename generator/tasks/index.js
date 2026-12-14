@@ -9,6 +9,7 @@ const MODULE = [
   require('./math/kommazahlen'),
   require('./math/anspruchsvoll'),
   require('./math/roemisch'),
+  require('./math/rechenregeln'),
   require('./deutsch/tiere'),
   require('./geschichte/steinzeit'),
 ];

@@ -4,7 +4,7 @@ const assert = require('node:assert');
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
-const { ladeThema, waehleAufgaben, alleThemen, VARIANTEN } = require('../generator/worksheet');
+const { ladeThema, waehleAufgaben, alleThemen, variantenVon } = require('../generator/worksheet');
 const { belohnungscode, pruefsumme, ZEICHEN } = require('../generator/belohnung');
 
 // katze.js wie im Browser laden, mit leerem Speicher
@@ -66,7 +66,7 @@ test('Belohnungscodes: Format, eindeutig je Blatt, Prüfsumme in App und Generat
   const daten = { themen: [], codes: {} };
   for (const t of themen) {
     const doc = ladeThema(t.fach, t.klasse, t.thema);
-    for (const v of VARIANTEN) {
+    for (const v of variantenVon(doc)) {
       const code = belohnungscode({ fach: t.fach, thema: t.thema, variante: v, aufgaben: waehleAufgaben(doc, v) });
       assert.match(code, new RegExp(`^MIAU-[${ZEICHEN}]{4}$`));
       assert.ok(!codes.has(code), `${code} doppelt`);

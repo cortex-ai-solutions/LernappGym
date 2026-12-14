@@ -1,0 +1,549 @@
+fach: mathematik
+klasse: 5
+thema: rechenregeln
+titel: "Rechenregeln und Klammern"
+icon: "🪜"
+reihenfolge: 10
+lehrplanbezug:
+  - "2.1.2 Natürliche Zahlen: einfache Terme aufstellen und Werte von Termen berechnen"
+  - "2.1.2 Natürliche Zahlen: einfache Probleme aus dem Alltag lösen, indem sie mehrere Rechenoperationen miteinander verknüpfen"
+  - "2.1.2 Natürliche Zahlen: die Grundrechenoperationen im Kopf und schriftlich ausführen"
+verifiziert: true
+quelle: "Lehrplan Mathematik Gymnasium Thüringen 2026 (Erprobungsfassung), Kap. 2.1.2, S. 16–17 – siehe curriculum/mathematik.yaml. Die Vorrangregeln (Klammer, Punkt vor Strich, von links nach rechts) nennt der Lehrplan nicht wörtlich, sie gehören zu „Werte von Termen berechnen“ und „mehrere Rechenoperationen verknüpfen“. Im Unterricht laut Angabe der Eltern vom 14.12.2026."
+erklaerung: |
+  Eine Rechenaufgabe wie 8 + 2 · 5 heißt **Term**. Ihr Ergebnis heißt **Wert** des Terms.
+
+  **Die drei Regeln**
+
+  1. **Klammern zuerst:** (8 + 2) · 5 = 10 · 5 = **50**
+  2. **Punkt vor Strich:** · und : kommen vor + und −. 8 + 2 · 5 = 8 + 10 = **18**
+  3. **Sonst von links nach rechts:** 20 − 5 + 3 = 15 + 3 = **18** (nicht 20 − 8). Genauso: 24 : 4 · 2 = 6 · 2 = **12** (nicht 24 : 8).
+
+  **Klammer in der Klammer:** Die innere Klammer kommt zuerst. Die äußere schreibt man oft eckig.
+  [20 − (3 + 4)] · 2 = [20 − 7] · 2 = 13 · 2 = **26**
+
+  **Tipp:** Unterstreiche zuerst, was du als Erstes rechnest. Schreibe nach jedem Schritt den ganzen Rest neu auf.
+wissenswertes:
+  - "Ohne Regeln könnte 8 + 2 · 5 sowohl 50 als auch 18 sein. Damit überall auf der Welt dasselbe herauskommt, gelten überall dieselben Regeln."
+  - "Merksatz: Klammer zuerst, dann Punkt vor Strich, sonst von links nach rechts."
+  - "Einfache Taschenrechner rechnen oft stur von links nach rechts. Schultaschenrechner kennen Punkt vor Strich."
+aufgaben:
+  - id: zuerst
+    typ: multiple_choice
+    frage: "Was rechnest du bei 7 + 3 · 4 zuerst?"
+    optionen: ["3 · 4", "7 + 3", "Das ist egal."]
+    loesung: "3 · 4"
+    be: 1
+    schwierigkeit: 1
+    prioritaet: 2
+  - id: links-rechts
+    bezeichnung: "Von links nach rechts"
+    typ: rechnung
+    generator: term-berechnen
+    parameter: { muster: ["n - n + n", "n + n - n", "n : n * n", "n * n : n"], summand: [5, 60], faktor: [2, 10], max: 300 }
+    anzahl: 3
+    be: 1
+    schwierigkeit: 1
+    prioritaet: 1
+  - id: punkt-vor-strich
+    bezeichnung: "Punkt vor Strich"
+    typ: rechnung
+    generator: term-berechnen
+    parameter: { muster: ["n + n * n", "n - n * n", "n * n + n", "n : n + n", "n - n : n"], summand: [2, 50], faktor: [2, 10], max: 300 }
+    anzahl: 3
+    be: 1
+    schwierigkeit: 1
+    prioritaet: 1
+  - id: klammern
+    bezeichnung: "Klammern zuerst"
+    typ: rechnung
+    generator: term-berechnen
+    parameter: { muster: ["(n + n) * n", "(n - n) * n", "n * (n + n)", "(n + n) : n", "n - (n + n)"], summand: [2, 40], faktor: [2, 10], max: 400 }
+    anzahl: 3
+    be: 1
+    schwierigkeit: 2
+    prioritaet: 1
+  - id: vergleich
+    bezeichnung: "Mit und ohne Klammer"
+    typ: rechnung
+    generator: klammer-vergleich
+    parameter: { muster: ["(n + n) * n", "n * (n - n)", "n - (n + n)", "(n - n) : n"], summand: [2, 40], faktor: [2, 10], max: 400 }
+    anzahl: 1
+    be: 1
+    schwierigkeit: 2
+    prioritaet: 2
+  - id: fehler
+    bezeichnung: "Rechenfehler finden"
+    typ: rechnung
+    generator: regel-fehler
+    parameter: { muster: ["n - n + n", "n + n * n", "n - n * n", "(n + n) * n", "n : n * n"], summand: [2, 50], faktor: [2, 10], max: 400 }
+    be: 2
+    schwierigkeit: 2
+    prioritaet: 2
+  - id: gemischt
+    bezeichnung: "Alle Regeln gemischt"
+    typ: rechnung
+    generator: term-berechnen
+    parameter: { muster: ["(n + n) * n - n", "n * n - n * n", "n - (n + n) : n", "[n - (n + n)] * n"], summand: [5, 60], faktor: [2, 10], max: 600 }
+    anzahl: 2
+    be: 2
+    schwierigkeit: 3
+    prioritaet: 1
+  - id: setzen
+    bezeichnung: "Klammer setzen"
+    typ: rechnung
+    generator: klammern-setzen
+    parameter: { muster: ["(n S n) P n", "n P (n S n)", "(n S n) P n S n", "n S n P (n S n)"], summand: [2, 40], faktor: [2, 10], max: 600 }
+    anzahl: 2
+    be: 1
+    schwierigkeit: 3
+    prioritaet: 2
+  - id: term-satz
+    bezeichnung: "Term aus einem Satz"
+    typ: rechnung
+    generator: term-text
+    parameter: { formen: ["summe-mal", "differenz-mal", "summe-durch", "produkt-plus", "minus-produkt", "minus-summe"], summand: [2, 40], faktor: [2, 10], max: 600 }
+    anzahl: 1
+    be: 2
+    schwierigkeit: 3
+    prioritaet: 2
+  - id: von-rechts
+    typ: richtig_falsch
+    frage: "Bei 20 − 5 + 3 rechnet man zuerst 5 + 3."
+    loesung: false
+    be: 1
+    schwierigkeit: 1
+    prioritaet: 3
+  - id: sache
+    bezeichnung: "Sachaufgabe mit Term"
+    typ: rechnung
+    generator: sachaufgabe-term
+    be: 3
+    schwierigkeit: 3
+    prioritaet: 3
+
+# Arbeitsblätter A–G mit steigender Schwierigkeit (Wunsch der Eltern, 14.12.2026)
+blaetter:
+  - variante: A
+    titel: "Von links nach rechts"
+    aufgaben:
+      - id: wie
+        typ: multiple_choice
+        frage: "Wie rechnest du 20 − 5 + 3?"
+        optionen: ["Von links nach rechts: 15 + 3 = 18", "Zuerst 5 + 3, dann 20 − 8 = 12"]
+        loesung: "Von links nach rechts: 15 + 3 = 18"
+        be: 1
+        schwierigkeit: 1
+      - id: strich
+        typ: rechnung
+        generator: term-berechnen
+        parameter: { muster: ["n + n - n", "n - n + n"], summand: [5, 40], faktor: [2, 9], max: 200 }
+        anzahl: 4
+        be: 1
+        schwierigkeit: 1
+      - id: punkt
+        typ: rechnung
+        generator: term-berechnen
+        parameter: { muster: ["n * n : n", "n : n * n"], summand: [5, 40], faktor: [2, 9], max: 200 }
+        anzahl: 4
+        be: 1
+        schwierigkeit: 1
+      - id: lang-strich
+        typ: rechnung
+        generator: term-berechnen
+        parameter: { muster: ["n - n - n", "n - n + n - n", "n + n - n + n"], summand: [5, 60], faktor: [2, 9], max: 300 }
+        anzahl: 3
+        be: 1
+        schwierigkeit: 2
+      - id: lang-punkt
+        typ: rechnung
+        generator: term-berechnen
+        parameter: { muster: ["n : n : n", "n * n : n * n", "n : n * n : n"], summand: [5, 60], faktor: [2, 9], max: 400 }
+        anzahl: 2
+        be: 1
+        schwierigkeit: 2
+      - id: geteilt-mal
+        typ: richtig_falsch
+        frage: "24 : 4 · 2 = 3"
+        loesung: false
+        be: 1
+        schwierigkeit: 2
+      - id: fehler
+        typ: rechnung
+        generator: regel-fehler
+        parameter: { muster: ["n - n + n", "n : n * n", "n - n - n"], summand: [5, 60], faktor: [2, 9], max: 300 }
+        be: 2
+        schwierigkeit: 3
+  - variante: B
+    titel: "Punkt vor Strich"
+    aufgaben:
+      - id: zuerst
+        typ: multiple_choice
+        frage: "Was rechnest du bei 7 + 3 · 4 zuerst?"
+        optionen: ["3 · 4", "7 + 3", "Das ist egal."]
+        loesung: "3 · 4"
+        be: 1
+        schwierigkeit: 1
+      - id: mal
+        typ: rechnung
+        generator: term-berechnen
+        parameter: { muster: ["n + n * n", "n * n + n", "n - n * n", "n * n - n"], summand: [2, 50], faktor: [2, 10], max: 300 }
+        anzahl: 4
+        be: 1
+        schwierigkeit: 1
+      - id: geteilt
+        typ: rechnung
+        generator: term-berechnen
+        parameter: { muster: ["n + n : n", "n : n + n", "n - n : n", "n : n - n"], summand: [2, 50], faktor: [2, 10], max: 300 }
+        anzahl: 4
+        be: 1
+        schwierigkeit: 1
+      - id: zwei-punkt
+        typ: rechnung
+        generator: term-berechnen
+        parameter: { muster: ["n * n + n * n", "n * n - n * n", "n : n + n * n", "n * n - n : n"], summand: [2, 50], faktor: [2, 10], max: 300 }
+        anzahl: 3
+        be: 1
+        schwierigkeit: 2
+      - id: minus-vorn
+        typ: richtig_falsch
+        frage: "Bei 30 − 4 · 5 rechnest du zuerst 4 · 5, obwohl das Minus vorne steht."
+        loesung: true
+        be: 1
+        schwierigkeit: 2
+      - id: lang
+        typ: rechnung
+        generator: term-berechnen
+        parameter: { muster: ["n + n * n - n", "n - n : n + n", "n + n * n + n * n"], summand: [5, 60], faktor: [2, 10], max: 400 }
+        anzahl: 2
+        be: 2
+        schwierigkeit: 3
+      - id: fehler
+        typ: rechnung
+        generator: regel-fehler
+        parameter: { muster: ["n + n * n", "n - n * n", "n * n + n * n", "n + n : n"], summand: [2, 50], faktor: [2, 10], max: 300 }
+        be: 2
+        schwierigkeit: 3
+  - variante: C
+    titel: "Klammern zuerst"
+    aufgaben:
+      - id: zuerst
+        typ: multiple_choice
+        frage: "Was rechnest du bei 5 · (8 + 2) zuerst?"
+        optionen: ["8 + 2", "5 · 8", "Das ist egal."]
+        loesung: "8 + 2"
+        be: 1
+        schwierigkeit: 1
+      - id: mal
+        typ: rechnung
+        generator: term-berechnen
+        parameter: { muster: ["(n + n) * n", "(n - n) * n", "n * (n + n)", "n * (n - n)"], summand: [2, 40], faktor: [2, 10], max: 400 }
+        anzahl: 4
+        be: 1
+        schwierigkeit: 1
+      - id: strich
+        typ: rechnung
+        generator: term-berechnen
+        parameter: { muster: ["(n + n) : n", "(n - n) : n", "n - (n + n)", "n - (n - n)"], summand: [2, 40], faktor: [2, 10], max: 400 }
+        anzahl: 4
+        be: 1
+        schwierigkeit: 1
+      - id: vergleich
+        typ: rechnung
+        generator: klammer-vergleich
+        parameter: { muster: ["(n + n) * n", "n * (n - n)", "n - (n + n)", "(n - n) : n"], summand: [2, 40], faktor: [2, 10], max: 400 }
+        anzahl: 2
+        be: 1
+        schwierigkeit: 2
+      - id: klammer-weg
+        typ: richtig_falsch
+        frage: "12 − (4 + 2) hat denselben Wert wie 12 − 4 + 2."
+        loesung: false
+        be: 1
+        schwierigkeit: 2
+      - id: zwei-klammern
+        typ: rechnung
+        generator: term-berechnen
+        parameter: { muster: ["(n + n) * (n - n)", "(n + n) : (n - n)", "n * (n + n) - n", "(n - n) * n + n"], summand: [2, 40], faktor: [2, 10], max: 600 }
+        anzahl: 3
+        be: 2
+        schwierigkeit: 3
+  - variante: D
+    titel: "Alle Regeln gemischt"
+    aufgaben:
+      - id: wert-20
+        typ: multiple_choice
+        frage: "Welcher Term hat den Wert 20?"
+        optionen: ["(2 + 3) · 4", "2 + 3 · 4", "2 · 3 + 4", "2 + 3 + 4"]
+        loesung: "(2 + 3) · 4"
+        be: 1
+        schwierigkeit: 1
+      - id: ohne-klammer
+        typ: rechnung
+        generator: term-berechnen
+        parameter: { muster: ["n + n * n - n", "n * n - n * n", "n - n : n + n", "n : n * n + n"], summand: [5, 60], faktor: [2, 12], max: 600 }
+        anzahl: 4
+        be: 1
+        schwierigkeit: 1
+      - id: mit-klammer
+        typ: rechnung
+        generator: term-berechnen
+        parameter: { muster: ["(n + n) * n - n", "n * (n - n) + n", "n - (n + n) : n", "(n - n) : n + n"], summand: [5, 60], faktor: [2, 12], max: 600 }
+        anzahl: 4
+        be: 1
+        schwierigkeit: 2
+      - id: lang
+        typ: rechnung
+        generator: term-berechnen
+        parameter: { muster: ["(n + n) * (n - n) - n", "n * n - (n + n) : n", "(n * n - n) : n"], summand: [5, 60], faktor: [2, 12], max: 800 }
+        anzahl: 2
+        be: 2
+        schwierigkeit: 2
+      - id: fehler
+        typ: rechnung
+        generator: regel-fehler
+        parameter: { muster: ["n + n * n - n", "(n + n) * n", "n - n + n", "n * n - n * n"], summand: [5, 60], faktor: [2, 12], max: 600 }
+        be: 2
+        schwierigkeit: 2
+      - id: satz
+        typ: rechnung
+        generator: term-text
+        parameter: { formen: ["summe-mal", "differenz-mal", "summe-durch", "produkt-plus", "minus-produkt"], summand: [5, 60], faktor: [2, 12], max: 800 }
+        anzahl: 2
+        be: 2
+        schwierigkeit: 3
+  - variante: E
+    titel: "Klammern setzen"
+    aufgaben:
+      - id: vergleich
+        typ: rechnung
+        generator: klammer-vergleich
+        parameter: { muster: ["(n + n) * n", "n * (n - n)", "n - (n + n)", "(n + n) : n"], summand: [2, 40], faktor: [2, 10], max: 600 }
+        anzahl: 2
+        be: 1
+        schwierigkeit: 1
+      - id: setzen-kurz
+        typ: rechnung
+        generator: klammern-setzen
+        parameter: { muster: ["(n S n) P n", "n P (n S n)"], summand: [2, 40], faktor: [2, 10], max: 600 }
+        anzahl: 3
+        be: 1
+        schwierigkeit: 1
+      - id: setzen-lang
+        typ: rechnung
+        generator: klammern-setzen
+        parameter: { muster: ["(n S n) P n S n", "n S n P (n S n)", "n P (n S n) S n", "n S (n S n) P n"], summand: [2, 40], faktor: [2, 10], max: 600 }
+        anzahl: 3
+        be: 1
+        schwierigkeit: 2
+      - id: rechnen
+        typ: rechnung
+        generator: term-berechnen
+        parameter: { muster: ["(n + n) * n - n * n", "n * n - (n + n) : n", "(n - n) * (n + n)"], summand: [2, 40], faktor: [2, 10], max: 800 }
+        anzahl: 3
+        be: 2
+        schwierigkeit: 2
+      - id: fehler
+        typ: rechnung
+        generator: regel-fehler
+        parameter: { muster: ["(n + n) * n", "n * (n - n)", "n - (n + n)", "(n + n) : n + n"], summand: [2, 40], faktor: [2, 10], max: 600 }
+        be: 2
+        schwierigkeit: 2
+      - id: satz
+        typ: rechnung
+        generator: term-text
+        parameter: { formen: ["minus-summe", "summe-mal-differenz", "quotient-plus-produkt", "produkt-durch-summe"], summand: [2, 40], faktor: [2, 10], max: 800 }
+        anzahl: 2
+        be: 2
+        schwierigkeit: 3
+  - variante: F
+    titel: "Klammer in Klammer"
+    aufgaben:
+      - id: zuerst
+        typ: multiple_choice
+        frage: "Was rechnest du bei [20 − (3 + 5)] · 2 zuerst?"
+        optionen: ["3 + 5", "20 − 3", "5 · 2", "20 · 2"]
+        loesung: "3 + 5"
+        be: 1
+        schwierigkeit: 1
+      - id: zwei-klammern
+        typ: rechnung
+        generator: term-berechnen
+        parameter: { muster: ["(n + n) * (n - n)", "(n - n) * (n + n)", "(n + n) : (n - n)"], summand: [2, 50], faktor: [2, 10], max: 800 }
+        anzahl: 2
+        be: 1
+        schwierigkeit: 1
+      - id: eckig
+        typ: rechnung
+        generator: term-berechnen
+        parameter: { muster: ["[n - (n + n)] * n", "n * [n - (n - n)]", "[n + (n - n)] : n", "n - [n - (n + n)]"], summand: [2, 50], faktor: [2, 10], max: 800 }
+        anzahl: 4
+        be: 1
+        schwierigkeit: 2
+      - id: eckig-lang
+        typ: rechnung
+        generator: term-berechnen
+        parameter: { muster: ["[(n + n) : n + n] * n", "[n * (n + n) - n] : n", "n - [(n + n) : n + n]", "[n - (n - n) * n] * n"], summand: [2, 50], faktor: [2, 10], max: 800 }
+        anzahl: 3
+        be: 2
+        schwierigkeit: 2
+      - id: fehler
+        typ: rechnung
+        generator: regel-fehler
+        parameter: { muster: ["[n - (n + n)] * n", "n - [n - (n + n)]", "(n + n) * (n - n)"], summand: [2, 50], faktor: [2, 10], max: 800 }
+        be: 2
+        schwierigkeit: 2
+      - id: satz
+        typ: rechnung
+        generator: term-text
+        parameter: { formen: ["summe-mal-differenz", "produkt-durch-summe", "minus-summe"], summand: [2, 50], faktor: [2, 10], max: 800 }
+        anzahl: 2
+        be: 2
+        schwierigkeit: 3
+      - id: profi
+        typ: rechnung
+        generator: term-berechnen
+        parameter: { muster: ["[n + (n + n) * n] : n", "n * [(n + n) : n - n]"], summand: [2, 50], faktor: [2, 10], max: 1000 }
+        anzahl: 2
+        be: 2
+        schwierigkeit: 3
+  - variante: G
+    titel: "Profi mit Sachaufgaben"
+    aufgaben:
+      - id: rechnen
+        typ: rechnung
+        generator: term-berechnen
+        parameter: { muster: ["(n + n) * n - n * n", "n * n - (n + n) : n", "[n - (n + n)] * n + n"], summand: [5, 100], faktor: [2, 12], max: 2000 }
+        anzahl: 3
+        be: 2
+        schwierigkeit: 1
+      - id: setzen
+        typ: rechnung
+        generator: klammern-setzen
+        parameter: { muster: ["(n S n) P n S n", "n S n P (n S n)", "n P (n S n) S n"], summand: [5, 60], faktor: [2, 12], max: 2000 }
+        anzahl: 2
+        be: 1
+        schwierigkeit: 2
+      - id: satz
+        typ: rechnung
+        generator: term-text
+        parameter: { summand: [5, 100], faktor: [2, 12], max: 2000 }
+        anzahl: 2
+        be: 2
+        schwierigkeit: 2
+      - id: fehler
+        typ: rechnung
+        generator: regel-fehler
+        parameter: { muster: ["[n - (n + n)] * n", "(n + n) * n - n * n", "n - n : n + n"], summand: [5, 100], faktor: [2, 12], max: 2000 }
+        be: 2
+        schwierigkeit: 2
+      - id: sache-geld
+        typ: rechnung
+        generator: sachaufgabe-term
+        parameter: { vorlagen: ["hefte", "kino", "taschengeld"] }
+        be: 3
+        schwierigkeit: 3
+      - id: sache-teilen
+        typ: rechnung
+        generator: sachaufgabe-term
+        parameter: { vorlagen: ["gruppen", "muffins", "bus"] }
+        be: 3
+        schwierigkeit: 3
+      - id: egal
+        typ: freitext
+        frage: "Leon sagt: „Bei 8 + 2 · 5 ist es egal, ob ich zuerst plus oder zuerst mal rechne.“ Hat Leon recht? Begründe."
+        optionen:
+          - "Nein. Richtig ist 8 + 10 = 18. Wer zuerst plus rechnet, bekommt 10 · 5 = 50."
+          - "Ja, das Ergebnis ist immer gleich."
+          - "Ja, man darf sich die Reihenfolge aussuchen."
+          - "Nein, man muss immer von links nach rechts rechnen."
+        loesung: "Nein. Richtig ist 8 + 10 = 18. Wer zuerst plus rechnet, bekommt 10 · 5 = 50."
+        erwartung: "Leon hat nicht recht. Punkt vor Strich: 8 + 2 · 5 = 8 + 10 = 18. Rechnet man zuerst plus, kommt (8 + 2) · 5 = 50 heraus, also etwas anderes."
+        zeilen: 2
+        be: 2
+        schwierigkeit: 3
+
+# Klassenarbeit: "be" gilt für die ganze Aufgabe, "afb" ist der Anforderungsbereich I–III
+klassenarbeit:
+  - id: ka-links-rechts
+    bezeichnung: "Klassenarbeit: Von links nach rechts"
+    typ: rechnung
+    generator: term-berechnen
+    parameter: { muster: ["n - n + n", "n : n * n", "n - n - n", "n * n : n"], summand: [10, 90], faktor: [2, 12], max: 600 }
+    anzahl: 4
+    be: 2
+    schwierigkeit: 1
+    afb: 1
+  - id: ka-punkt-strich
+    bezeichnung: "Klassenarbeit: Punkt vor Strich"
+    typ: rechnung
+    generator: term-berechnen
+    parameter: { muster: ["n + n * n", "n - n : n", "n * n - n * n", "n : n + n * n"], summand: [10, 90], faktor: [2, 12], max: 600 }
+    anzahl: 4
+    be: 2
+    schwierigkeit: 1
+    afb: 1
+  - id: ka-klammern
+    bezeichnung: "Klassenarbeit: Klammern zuerst"
+    typ: rechnung
+    generator: term-berechnen
+    parameter: { muster: ["(n + n) * n", "n - (n + n)", "(n - n) : n", "n * (n - n)"], summand: [5, 60], faktor: [2, 12], max: 800 }
+    anzahl: 4
+    be: 2
+    schwierigkeit: 1
+    afb: 1
+  - id: ka-gemischt
+    bezeichnung: "Klassenarbeit: Alle Regeln gemischt"
+    typ: rechnung
+    generator: term-berechnen
+    parameter: { muster: ["(n + n) * n - n * n", "n * n - (n + n) : n", "[n - (n + n)] * n", "(n * n - n) : n"], summand: [5, 80], faktor: [2, 12], max: 1500 }
+    anzahl: 3
+    be: 3
+    schwierigkeit: 2
+    afb: 2
+  - id: ka-setzen
+    bezeichnung: "Klassenarbeit: Klammern setzen"
+    typ: rechnung
+    generator: klammern-setzen
+    parameter: { muster: ["(n S n) P n S n", "n S n P (n S n)", "n P (n S n) S n"], summand: [5, 60], faktor: [2, 12], max: 1500 }
+    anzahl: 2
+    be: 2
+    schwierigkeit: 2
+    afb: 2
+  - id: ka-fehler
+    bezeichnung: "Klassenarbeit: Rechenfehler finden"
+    typ: rechnung
+    generator: regel-fehler
+    parameter: { muster: ["n + n * n - n", "(n + n) * n", "n - n + n", "n - (n + n) : n"], summand: [5, 80], faktor: [2, 12], max: 1500 }
+    be: 2
+    schwierigkeit: 2
+    afb: 2
+  - id: ka-satz
+    bezeichnung: "Klassenarbeit: Term aus einem Satz"
+    typ: rechnung
+    generator: term-text
+    parameter: { summand: [5, 80], faktor: [2, 12], max: 1500 }
+    anzahl: 2
+    be: 3
+    schwierigkeit: 2
+    afb: 2
+  - id: ka-sache
+    bezeichnung: "Klassenarbeit: Sachaufgabe mit Term"
+    typ: rechnung
+    generator: sachaufgabe-term
+    be: 3
+    schwierigkeit: 3
+    afb: 3
+  - id: ka-egal
+    typ: freitext
+    frage: "Leon sagt: „Bei 8 + 2 · 5 ist es egal, ob ich zuerst plus oder zuerst mal rechne.“ Hat Leon recht? Begründe."
+    optionen:
+      - "Nein. Richtig ist 8 + 10 = 18. Wer zuerst plus rechnet, bekommt 10 · 5 = 50."
+      - "Ja, das Ergebnis ist immer gleich."
+      - "Ja, man darf sich die Reihenfolge aussuchen."
+      - "Nein, man muss immer von links nach rechts rechnen."
+    loesung: "Nein. Richtig ist 8 + 10 = 18. Wer zuerst plus rechnet, bekommt 10 · 5 = 50."
+    erwartung: "Leon hat nicht recht. Punkt vor Strich: 8 + 2 · 5 = 8 + 10 = 18. Rechnet man zuerst plus, kommt (8 + 2) · 5 = 50 heraus, also etwas anderes."
+    be: 2
+    schwierigkeit: 3
+    afb: 3

@@ -59,7 +59,9 @@ function teilHtml(t, loesung) {
       return aufsatzHtml(t, loesung);
     case 'begruendung':
       return `<div class="teil block">${label}${t.text ? `<span>${esc(t.text)}</span>` : ''}${loesung ? `<div class="antwort erwartung"><b>Erwartung:</b> ${esc(t.antwort)}</div>` : '<span class="linie voll"></span>'.repeat(t.schreibzeilen || 3)}</div>`;
+    // Auswahl nur in der App (z. B. Klammer setzen): auf Papier wird die Antwort aufgeschrieben
     case 'wahl':
+      if (t.schreiben) return `<div class="teil">${label}<span>${zahlenMono(t.text)}</span>${loesung ? `<span class="antwort">→ ${esc(t.antwort)}</span>` : antwortFeld(t, false, true)}</div>`;
       return `<div class="teil block">${label}${t.text ? `<span>${zahlenMono(t.text)}</span>` : ''}${wahl(t, loesung)}</div>`;
     case 'richtig_falsch':
       return `<div class="teil block">${label}${t.text ? `<span>${zahlenMono(t.text)}</span>` : ''}${wahl({ ...t, optionen: ['richtig', 'falsch'], loesung: t.loesung ? 'richtig' : 'falsch' }, loesung)}</div>`;
@@ -99,8 +101,7 @@ function aufgabeHtml(a, nr, { loesung, mitBe }) {
         (a.teile.length > 1 ? `<div class="teile spalten">${a.teile.map((t) => teilHtml(t, false)).join('')}</div>` : '') +
         `<div class="antwortsatz" style="margin-left:10mm"><span>Antwort:</span><span class="linie voll"></span></div><div style="margin-left:10mm"><span class="linie voll"></span></div>`;
   } else {
-    const kurz = a.teile.length >= 3 && a.teile.every((t) => t.eingabe !== "wort" && t.text.length < 26 && t.eingabe !== "wahl" && !t.voll);
-    koerper += `<div class="teile${kurz ? ' spalten' : ''}">${a.teile.map((t) => teilHtml(t, loesung)).join('')}</div>`;
+    const kurz = a.teile.length >= 3 && a.teile.every((t) => t.eingabe !== "wort" && t.text.length < 26 && t.eingabe !== "wahl" && !t.voll);    koerper += `<div class="teile${kurz ? ' spalten' : ''}">${a.teile.map((t) => teilHtml(t, loesung)).join('')}</div>`;
   }
   return `<section class="aufgabe">${kopf}${koerper}</section>`;
 }

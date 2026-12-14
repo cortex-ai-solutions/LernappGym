@@ -4,7 +4,7 @@
 ## Meta
 id: lernapp-gym-1793297694589
 status: dev
-lastUpdate: 2026-12-06
+lastUpdate: 2026-12-14
 monthlyRevenue: 0
 monthlyRunningCost: 0
 
@@ -27,7 +27,8 @@ monthlyRunningCost: 0
 - [x] Abgleich mit der echten Klassenarbeit: 60 min, 55 BE, AFB ca. 55/35/10, Hinweise und Bewertungsregeln der Schule; neue Aufgaben (Größen mit verschiedenen Einheiten, Ausreißer, Zahlenrätsel, gleichmäßige Zunahme, Runden rückwärts als Paar)
 - [x] Neues Fach Deutsch: „Tiere beschreiben“ (Lehrplan 2.1.4/3.4) – Steckbrief, Sätze aus Stichpunkten, Aufsatz mit Musterlösung und Checkliste, Blätter A–E = 5 Tiere
 - [x] Geschichte im Kartensystem: „Steinzeit und Metallzeit“ (Lehrplan LB II) mit Thüringen-Bezug und Steinzeit-Katze; Lektionen 1–5 als eigene Karte
-- [ ] Neues Thema Maßstab (Lehrbuch 1.10), danach Zahlenstrahl
+- [x] Neues Thema „Rechenregeln und Klammern“ (links nach rechts, Punkt vor Strich, Klammern) mit Arbeitsblättern A–G in steigender Schwierigkeit, Rechenweg auf der Lösung
+- [ ] Neues Thema Zahlenstrahl (Lehrbuch 1.5, gerade im Unterricht), danach Maßstab (1.10)
 - [ ] Deutsch: nächstes Thema (Vorgangsbeschreibung, Meinung begründen oder Sachtext) mit den Eltern abstimmen
 - [ ] 1-Seiten-Test + Lösung mit Seitenlängenprüfung
 - [ ] README für Nicht-Entwickler
@@ -43,11 +44,11 @@ monthlyRunningCost: 0
 
 ## KPIs
 Technologie: Node.js, YAML-Inhalte, Playwright (PDF), Vanilla-JS-PWA
-Fächer: Mathematik (9 Themen), Deutsch (1 Thema), Geschichte (Steinzeit + Lektionen 1–5), Latein (Bestands-App)
+Fächer: Mathematik (10 Themen), Deutsch (1 Thema), Geschichte (Steinzeit + Lektionen 1–5), Latein (Bestands-App)
 Repo: https://github.com/cortex-ai-solutions/LernappGym
 URL: https://cortex-ai-solutions.github.io/LernappGym/
-Mathe-Themen: 9 (Kl. 5, Lehrplan 2.1.1, 2.1.2, 2.1.3, 2.1.5)
-Tests: 55 (Deutsch und Steinzeit je 1000 Seeds und am Handy durchgespielt, Römische Zahlen 1–3 999 und 1000 Seeds je Generator, Klassenarbeit über alle 511 Auswahlen, Notenschlüssel der Schule, Bewerten am PC mit Code, Katzen-Motive und Belohnungscodes, 10 mit je 1000 Zufalls-Seeds, PDF-Test, Mobil-/Offline-Test, Update-Test, Elternbericht über zwei Geräte)
+Mathe-Themen: 10 (Kl. 5, Lehrplan 2.1.1, 2.1.2, 2.1.3, 2.1.5)
+Tests: 58 (Rechenregeln mit eigenem Rechner über 1000 Seeds, Deutsch und Steinzeit je 1000 Seeds und am Handy durchgespielt, Römische Zahlen 1–3 999 und 1000 Seeds je Generator, Klassenarbeit über alle 511 Auswahlen, Notenschlüssel der Schule, Bewerten am PC mit Code, Katzen-Motive und Belohnungscodes, 10 mit je 1000 Zufalls-Seeds, PDF-Test, Mobil-/Offline-Test, Update-Test, Elternbericht über zwei Geräte)
 Mathe-App: https://cortex-ai-solutions.github.io/LernappGym/mathe/
 
 ## Notizen

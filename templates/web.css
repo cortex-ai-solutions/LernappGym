@@ -47,6 +47,12 @@ h1, h2, h3, .btn, .chip, .titel { font-family: 'Montserrat', 'Inter', sans-serif
 .druck-liste { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; padding: 8px; border-radius: 12px; background: rgba(0, 0, 0, 0.2); border: 1px solid var(--border); position: relative; z-index: 1; }
 .druck-liste[hidden] { display: none; }
 .druck-liste .btn { font-size: 15px; padding: 0 8px; }
+.druck-liste.stufen { grid-template-columns: 1fr; }
+.druck-liste.stufen .btn { justify-content: flex-start; padding: 0 14px; text-align: left; }
+.druck-name { white-space: nowrap; }
+.druck-titel { font-weight: 500; opacity: 0.85; min-width: 0; }
+.druck-titel::before { content: '·'; margin: 0 8px 0 2px; }
+.druck-hinweis { font-size: 14px; opacity: 0.85; margin: 2px 4px; }
 
 /* Buttons */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 52px; padding: 0 18px; border-radius: 12px; border: 1px solid transparent; font-size: 16px; font-weight: 700; text-decoration: none; transition: transform 0.08s, background 0.15s; }

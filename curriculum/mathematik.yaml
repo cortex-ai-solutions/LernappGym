@@ -64,6 +64,13 @@ lernbereiche:
           - "Zusammenhang zwischen Rechenoperation und Umkehroperation an Beispielen erläutern"
           - "Rechengesetze zum vorteilhaften Rechnen anwenden (Kommutativ-, Assoziativ-, Distributivgesetz), Besonderheiten bei 0 und 1"
         schluesselbegriffe: [Summand, Summe, Minuend, Subtrahend, Differenz, Faktor, Produkt, Dividend, Divisor, Quotient, Umkehraufgabe, Probe, Überschlag]
+      - id: rechenregeln
+        bezug: "S. 17: „einfache Terme mit Variablen aufstellen und Werte von Termen berechnen“ und „mehrere Rechenoperationen miteinander verknüpfen“"
+        hinweis: "Die Vorrangregeln nennt der Lehrplan nicht wörtlich. Im Unterricht laut Angabe der Eltern vom 14.12.2026."
+        lernziele:
+          - "Werte von Termen mit mehreren Rechenoperationen berechnen: Klammern zuerst, Punkt vor Strich, sonst von links nach rechts"
+          - "Rechenanweisungen in Worten (Summe, Differenz, Produkt, Quotient) als Term schreiben"
+        schluesselbegriffe: [Term, Wert eines Terms, Klammer, Punktrechnung, Strichrechnung]
       - id: terme-gleichungen
         lernziele:
           - "Einfache Terme mit Variablen aufstellen und Werte von Termen berechnen"

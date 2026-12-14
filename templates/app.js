@@ -165,9 +165,15 @@
     liste.hidden = offen;
     if (offen) return;
     knopf.setAttribute('aria-expanded', 'true');
-    liste.innerHTML = t.blaetter.map(function (b) {
-      return '<a class="btn btn-ghost" href="' + b[rolle] + '" target="_blank" rel="noopener">' + (rolle === 'blatt' ? '🖨 Blatt ' : '✓ Lösung ') + b.variante + '</a>';
-    }).join('');
+    // Blätter mit eigenem Titel (Stufen, z. B. A leicht bis G schwer): eine Spalte, Titel neben dem Buchstaben
+    var stufen = t.blaetter.some(function (b) { return b.titel; });
+    liste.classList.toggle('stufen', stufen);
+    liste.innerHTML = (stufen ? '<p class="druck-hinweis">Blatt ' + t.blaetter[0].variante + ' ist am leichtesten, Blatt ' + t.blaetter[t.blaetter.length - 1].variante + ' am schwersten.</p>' : '') +
+      t.blaetter.map(function (b) {
+        var name = (rolle === 'blatt' ? '🖨 Blatt ' : '✓ Lösung ') + b.variante;
+        return '<a class="btn btn-ghost" href="' + b[rolle] + '" target="_blank" rel="noopener">' +
+          (b.titel ? '<span class="druck-name">' + name + '</span><span class="druck-titel">' + esc(b.titel) + '</span>' : name) + '</a>';
+      }).join('');
   }
 
   // ---------- Klassenarbeit ----------

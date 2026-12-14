@@ -67,6 +67,14 @@ function checkRules(doc, file) {
   const ids = new Set();
   pruefeAufgaben(doc.aufgaben, ids, errors);
   pruefeAufgaben(doc.klassenarbeit || [], ids, errors);
+  // eigene Blätter: Buchstaben lückenlos ab A, ids gelten je Blatt
+  (doc.blaetter || []).forEach((b, i) => {
+    const soll = String.fromCharCode(65 + i);
+    if (b.variante !== soll) errors.push(`Blatt ${i + 1}: Variante "${b.variante}", erwartet "${soll}"`);
+    const fehler = [];
+    pruefeAufgaben(b.aufgaben, new Set(), fehler);
+    errors.push(...fehler.map((e) => `Blatt ${b.variante}: ${e}`));
+  });
   return errors;
 }
 

@@ -85,7 +85,7 @@
   var MOTIV = {
     'mathematik/grosse-zahlen': 'schild', 'mathematik/runden': 'zielscheibe', 'mathematik/grundrechenarten': 'tafel',
     'mathematik/sachaufgaben': 'buch', 'mathematik/daten-diagramme': 'diagramm', 'mathematik/laengen-massen': 'lineal',
-    'mathematik/zeit': 'uhr', 'mathematik/kommazahlen': 'komma', 'mathematik/roemische-zahlen': 'steintafel',
+    'mathematik/zeit': 'uhr', 'mathematik/kommazahlen': 'komma', 'mathematik/roemische-zahlen': 'steintafel', 'mathematik/rechenregeln': 'klammertafel',
     'deutsch/tiere-beschreiben': 'steckbrief', 'geschichte/steinzeit': 'faustkeil',
   };
   // Verkleidung der Katze auf den Album-Bildern eines Themas (optional): die „römische Katze“, die Steinzeit-Katze
@@ -115,6 +115,9 @@
     steintafel: '<rect x="58" y="132" width="84" height="36" rx="5" fill="#d8d2c6" stroke="#6b6458" stroke-width="3"/>' +
       '<path d="M64 140 h6 M130 160 h6 M66 162 l5 -3" stroke="#a9a193" stroke-width="1.6" stroke-linecap="round"/>' +
       '<text x="100" y="156" text-anchor="middle" font-size="16" font-weight="700" letter-spacing="1" fill="#3d372f" font-family="Georgia,serif">MMXXVI</text>',
+    // Tafel mit einem Term samt Klammer (Rechenregeln)
+    klammertafel: '<rect x="54" y="132" width="92" height="36" rx="4" fill="#2f5d50" stroke="' + GOLD_DUNKEL + '" stroke-width="3"/>' +
+      '<text x="100" y="155.5" text-anchor="middle" font-size="14" font-weight="700" fill="#f6eedf" font-family="system-ui,sans-serif">(3 + 4) · 5</text>',
     // Steckbrief-Zettel mit Zeilen und Bleistift (Deutsch: Tiere beschreiben)
     steckbrief: '<rect x="58" y="130" width="84" height="40" rx="4" fill="#f6eedf" stroke="' + GOLD_DUNKEL + '" stroke-width="3"/>' +
       '<text x="66" y="143" font-size="9.5" font-weight="700" fill="#5a3e00" font-family="system-ui,sans-serif">STECKBRIEF</text>' +
@@ -259,7 +262,7 @@
     return '<svg class="katze" viewBox="0 0 200 200" aria-hidden="true" focusable="false"><g' + kl + '>' + s.join('') + '</g></svg>';
   }
   var SCHWANZ = 'M140 162 C180 162 184 120 164 106';
-  var BREIT = ['schild', 'tafel', 'buch', 'diagramm', 'steintafel', 'steckbrief']; // Pfoten halten diese Requisiten von unten an den Ecken
+  var BREIT = ['schild', 'tafel', 'buch', 'diagramm', 'steintafel', 'steckbrief', 'klammertafel']; // Pfoten halten diese Requisiten von unten an den Ecken
   var OHREN = '<path d="M54 72 L49 30 Q50 22 58 26 L88 45 Z"/><path d="M146 72 L151 30 Q150 22 142 26 L112 45 Z"/>';
   // Kuscheldecke mit flauschigem Rand: kleine Bögen entlang einer flachen Kurve
   var DECKE = (function () {

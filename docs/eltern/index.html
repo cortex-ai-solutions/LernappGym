@@ -58,6 +58,12 @@ h1, h2, h3, .btn, .chip, .titel { font-family: 'Montserrat', 'Inter', sans-serif
 .druck-liste { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; padding: 8px; border-radius: 12px; background: rgba(0, 0, 0, 0.2); border: 1px solid var(--border); position: relative; z-index: 1; }
 .druck-liste[hidden] { display: none; }
 .druck-liste .btn { font-size: 15px; padding: 0 8px; }
+.druck-liste.stufen { grid-template-columns: 1fr; }
+.druck-liste.stufen .btn { justify-content: flex-start; padding: 0 14px; text-align: left; }
+.druck-name { white-space: nowrap; }
+.druck-titel { font-weight: 500; opacity: 0.85; min-width: 0; }
+.druck-titel::before { content: '·'; margin: 0 8px 0 2px; }
+.druck-hinweis { font-size: 14px; opacity: 0.85; margin: 2px 4px; }
 
 /* Buttons */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 52px; padding: 0 18px; border-radius: 12px; border: 1px solid transparent; font-size: 16px; font-weight: 700; text-decoration: none; transition: transform 0.08s, background 0.15s; }
@@ -460,7 +466,7 @@ body.mit-ka-leiste .wrap { padding-bottom: 110px; }
   };
 })();
 </script>
-<script>window.TITEL = {"mathematik":{"grosse-zahlen":"Große Zahlen lesen und schreiben","runden":"Natürliche Zahlen runden","grundrechenarten":"Rechnen mit natürlichen Zahlen","sachaufgaben":"Sachaufgaben lösen","daten-diagramme":"Daten erfassen und darstellen","laengen-massen":"Längen und Massen umrechnen","zeit":"Zeit umrechnen","kommazahlen":"Kommazahlen: Komma verschieben und rechnen","roemische-zahlen":"Römische Zahlen"},"deutsch":{"tiere-beschreiben":"Tiere beschreiben"},"geschichte":{"l1":"Was ist Geschichte?","l2":"Geschichtsquellen und Quellentypen","l3":"Zeitrechnung und Epochen","l4":"Das Alte Ägypten – Land am Nil","l5":"Antike: Griechenland und Rom (Ausblick)","steinzeit":"Steinzeit und Metallzeit"}};</script>
+<script>window.TITEL = {"mathematik":{"grosse-zahlen":"Große Zahlen lesen und schreiben","runden":"Natürliche Zahlen runden","grundrechenarten":"Rechnen mit natürlichen Zahlen","sachaufgaben":"Sachaufgaben lösen","daten-diagramme":"Daten erfassen und darstellen","laengen-massen":"Längen und Massen umrechnen","zeit":"Zeit umrechnen","kommazahlen":"Kommazahlen: Komma verschieben und rechnen","roemische-zahlen":"Römische Zahlen","rechenregeln":"Rechenregeln und Klammern"},"deutsch":{"tiere-beschreiben":"Tiere beschreiben"},"geschichte":{"l1":"Was ist Geschichte?","l2":"Geschichtsquellen und Quellentypen","l3":"Zeitrechnung und Epochen","l4":"Das Alte Ägypten – Land am Nil","l5":"Antike: Griechenland und Rom (Ausblick)","steinzeit":"Steinzeit und Metallzeit"}};</script>
 <script>/* LERNWERK Elternansicht (eltern/). Erwartet window.LERNWERK und window.TITEL (Themen-Titel aus dem Build).
    Ein Bericht kommt als Link (#b=…) vom Handy des Kindes. Er wird hier gespeichert; so entsteht der Verlauf.
    Ein „Eltern-Handy“ ist einfach das Gerät, auf dem Berichte geöffnet werden – eine Anmeldung gibt es nicht. */

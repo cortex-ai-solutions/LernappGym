@@ -7,7 +7,7 @@ const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
 const { belohnungscode } = require('../generator/belohnung');
-const { ladeThema, waehleAufgaben } = require('../generator/worksheet');
+const { ladeThema, waehleAufgaben, variantenVon } = require('../generator/worksheet');
 
 const ROOT = path.join(__dirname, '..');
 const DOCS = path.join(ROOT, 'docs');
@@ -102,16 +102,19 @@ test('Webapp: alle Mathe-Themen durchspielen, offline nutzbar', { timeout: 18000
     assert.strictEqual(await page.evaluate(() => document.documentElement.scrollWidth), 393, 'kein seitliches Scrollen');
 
     for (const thema of themen) {
-      // Blatt-Vorrat: „Arbeitsblatt“ und „Lösung“ klappen je eine Liste A–E auf, Blatt und Lösung passen zusammen, alle PDFs vorhanden
+      // Blatt-Vorrat: „Arbeitsblatt“ und „Lösung“ klappen je eine Liste A–E (bzw. die eigenen Blätter, z. B. A–G) auf,
+      // Blatt und Lösung passen zusammen, alle PDFs vorhanden
       const karte = `[data-thema="${thema}"]`;
+      const soll = variantenVon(ladeThema('mathematik', 5, thema)).join('');
+      const buchstabe = ([, s]) => s.match(/(?:Blatt|Lösung) ([A-Z])/)[1];
       const liste = () => page.$$eval(`${karte} .druck-liste:not([hidden]) a`, (as) => as.map((a) => [a.getAttribute('href'), a.textContent]));
       assert.deepStrictEqual(await liste(), [], `${thema}: Liste anfangs zu`);
       await page.click(`${karte} [data-aktion="druck"][data-rolle="blatt"]`);
       const blaetter = await liste();
       await page.click(`${karte} [data-aktion="druck"][data-rolle="loesung"]`);
       const loesungen = await liste();
-      assert.strictEqual(blaetter.map(([, s]) => s.slice(-1)).join(''), 'ABCDE', `${thema}: Arbeitsblätter A–E`);
-      assert.strictEqual(loesungen.map(([, s]) => s.slice(-1)).join(''), 'ABCDE', `${thema}: Lösungen A–E`);
+      assert.strictEqual(blaetter.map(buchstabe).join(''), soll, `${thema}: Arbeitsblätter ${soll}`);
+      assert.strictEqual(loesungen.map(buchstabe).join(''), soll, `${thema}: Lösungen ${soll}`);
       blaetter.forEach(([blatt], i) => {
         assert.strictEqual(loesungen[i][0], blatt.replace('.pdf', '_loesung.pdf'), `${thema}: Lösung passt nicht zum Blatt`);
         for (const href of [blatt, loesungen[i][0]]) assert.ok(fs.existsSync(path.join(DOCS, 'mathe', href)), `${thema}: ${href} fehlt`);
@@ -156,7 +159,9 @@ test('Webapp: alle Mathe-Themen durchspielen, offline nutzbar', { timeout: 18000
     // „Römische Zahlen“ geschafft → Römerhelm, mit 3 Sternen zusätzlich der Römerumhang
     const roemisch = stand.themen['mathematik/roemische-zahlen'];
     const roemerKatze = roemisch ? 1 + (roemisch.sterne === 3 ? 1 : 0) : 0;
-    assert.strictEqual(neuZahl, themen.length + dreiSterne + (dreiSterne ? 1 : 0) + roemerKatze);
+    // ab 10 geschafften Übungen gibt es das Glöckchen
+    const gloeckchen = themen.length >= 10 ? 1 : 0;
+    assert.strictEqual(neuZahl, themen.length + dreiSterne + (dreiSterne ? 1 : 0) + roemerKatze + gloeckchen);
     await page.click('#katze-karte [data-kz="album"]');
     await page.waitForSelector('.kz-album-dialog');
     assert.strictEqual((await page.$$('.kz-album-dialog .kz-platz.neu')).length, neuZahl);

@@ -4,6 +4,9 @@ Materialien/
 # Build-Ausgabe (PDFs, Zwischenstände); die veröffentlichte Webapp liegt in docs/
 output/
 
+# Labor-Anbindung (privater Bereich, nicht im öffentlichen Repo)
+labor.json
+
 node_modules/
 .env
 *.log

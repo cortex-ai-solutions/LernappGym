@@ -7,7 +7,7 @@ const crypto = require('crypto');
 const yaml = require('js-yaml');
 const { marked } = require('marked');
 const { bundle } = require('./bundle');
-const { baueBlatt, VARIANTEN } = require('./worksheet');
+const { baueBlatt, variantenVon } = require('./worksheet');
 const { schliessen } = require('./pdf');
 const { pruefsumme } = require('./belohnung');
 
@@ -164,8 +164,9 @@ function ladeFach(fachId, prefixZurWurzel) {
         thema: doc.thema, titel: doc.titel, icon: doc.icon || '📘', reihenfolge: doc.reihenfolge || 99, klasse: doc.klasse,
         erklaerungHtml: marked.parse(doc.erklaerung), wissenswertes: doc.wissenswertes || [], aufgaben: doc.aufgaben,
         klassenarbeit: doc.klassenarbeit || [],
-        blaetter: VARIANTEN.map((v) => ({
-          variante: v, blatt: `${prefixZurWurzel}blaetter/${fachId}/${doc.thema}_${v}.pdf`, loesung: `${prefixZurWurzel}blaetter/${fachId}/${doc.thema}_${v}_loesung.pdf`,
+        blaetter: variantenVon(doc).map((v) => ({
+          variante: v, titel: (doc.blaetter || []).find((b) => b.variante === v)?.titel,
+          blatt: `${prefixZurWurzel}blaetter/${fachId}/${doc.thema}_${v}.pdf`, loesung: `${prefixZurWurzel}blaetter/${fachId}/${doc.thema}_${v}_loesung.pdf`,
         })),
       });
     }
@@ -360,14 +361,14 @@ async function baueWeb() {
   for (const [, d, ws] of [...SCHRIFTEN, ['', 'jetbrains-mono', [400, 500]]]) for (const w of ws) fs.copyFileSync(path.join(TPL, 'fonts', `${d}-latin-${w}-normal.woff2`), path.join(DOCS, 'fonts', `${d}-latin-${w}-normal.woff2`));
   await icons();
 
-  // Arbeitsblätter je Thema als Vorrat (Varianten A–E, je PDF + Lösung) – werden aus den Themenkarten verlinkt
+  // Arbeitsblätter je Thema als Vorrat (Varianten A–E bzw. eigene Blätter, je PDF + Lösung) – werden aus den Themenkarten verlinkt
   for (const fach of FAECHER) {
     const ziel = path.join(DOCS, 'blaetter', fach.id);
     fs.rmSync(ziel, { recursive: true, force: true });
     fs.mkdirSync(ziel, { recursive: true });
     for (const t of ladeFach(fach.id, '')) {
       const seiten = [];
-      for (const v of VARIANTEN) {
+      for (const v of t.blaetter.map((b) => b.variante)) {
         const r = await baueBlatt({ fach: fach.id, klasse: t.klasse, thema: t.thema, seed: v, datei: `${t.thema}_${v}` });
         for (const d of [r.blatt.datei, r.loesung.datei]) fs.copyFileSync(d, path.join(ziel, path.basename(d)));
         const summe = pruefsumme(r.code);

@@ -15,13 +15,20 @@ const MAX = 10;
 // Vorrat je Thema auf der Page: feste Varianten, damit Blatt und Lösung über den Buchstaben zusammenpassen
 const VARIANTEN = ['A', 'B', 'C', 'D', 'E'];
 
+// Themen mit Abschnitt „blaetter:“ haben eigene Blätter (z. B. A–G mit steigender Schwierigkeit), sonst A–E aus „aufgaben:“
+const variantenVon = (doc) => (doc.blaetter ? doc.blaetter.map((b) => b.variante) : VARIANTEN);
+const eigenesBlatt = (doc, seed) => (doc.blaetter || []).find((b) => b.variante === String(seed));
+
 function ladeThema(fach, klasse, thema) {
   return yaml.load(fs.readFileSync(path.join(ROOT, 'content', fach, String(klasse), `${thema}.yaml`), 'utf8'));
 }
 
 // 6–10 Aufgaben mit steigender Schwierigkeit. Zu wenige: Generator-Aufgaben mit neuen Zahlen wiederholen.
 // Zu viele: die mit der niedrigsten Priorität (3) fallen zuerst weg.
+// Eigene Blätter nehmen genau ihre Aufgaben, in der Reihenfolge der Inhaltsdatei.
 function waehleAufgaben(doc, seed) {
+  const eigenes = eigenesBlatt(doc, seed);
+  if (eigenes) return eigenes.aufgaben.map((a) => instanz(a, seed));
   const druckbar = doc.aufgaben.filter((a) => a.nur !== 'web');
   let liste = druckbar.map((a) => instanz(a, seed)).filter((i) => i.nur !== 'web');
   for (let runde = 2; liste.length < MIN; runde++) {
@@ -39,10 +46,18 @@ function waehleAufgaben(doc, seed) {
     .map((x) => x.a);
 }
 
-async function baueBlatt({ fach, klasse, thema, seed = 'blatt', datei = thema }) {
-  const doc = ladeThema(fach, klasse, thema);
+// Inhalt eines Blatts: Thema (bei eigenen Blättern mit Stufe im Titel), Aufgaben und Belohnungscode
+function blattDaten({ fach, klasse, thema, seed }) {
+  const geladen = ladeThema(fach, klasse, thema);
+  const eigenes = eigenesBlatt(geladen, seed);
+  // eigenes Blatt: Stufe im Titel, z. B. „Rechenregeln · Blatt C: Klammern zuerst“
+  const doc = eigenes ? { ...geladen, titel: `${geladen.titel} · Blatt ${eigenes.variante}: ${eigenes.titel}` } : geladen;
   const aufgaben = waehleAufgaben(doc, seed);
-  const code = belohnungscode({ fach, thema, variante: seed, aufgaben });
+  return { doc, aufgaben, code: belohnungscode({ fach, thema, variante: seed, aufgaben }) };
+}
+
+async function baueBlatt({ fach, klasse, thema, seed = 'blatt', datei = thema }) {
+  const { doc, aufgaben, code } = blattDaten({ fach, klasse, thema, seed });
   const ordner = path.join(ROOT, 'output', 'blaetter', fach);
   fs.mkdirSync(ordner, { recursive: true });
   const ergebnis = { code };
@@ -101,4 +116,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { baueBlatt, waehleAufgaben, ladeThema, alleThemen, VARIANTEN };
+module.exports = { baueBlatt, blattDaten, waehleAufgaben, ladeThema, alleThemen, VARIANTEN, variantenVon };
