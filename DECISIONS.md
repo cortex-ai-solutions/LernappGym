@@ -132,3 +132,14 @@ Die Eltern haben die erste Mathe-Klassenarbeit (Daten, große Zahlen, Runden, Gr
 - **Fehler finden:** Die falschen Behauptungen kommen aus typischen Fehlern: Punkt vor Strich vergessen, Klammer übersehen oder gleichrangige Rechnungen von rechts (20 − 5 + 3 = 12).
 - **Tests:** eigener Rechner im Test (unabhängig vom Generator), Satzleser für „Multipliziere die Summe aus …“, 1000 Seeds je Aufgabe. Mit dem 10. Mathe-Thema schaltet das Durchspielen aller Themen jetzt auch das Glöckchen frei (10 Übungen), der Web-Test zählt es mit.
 - **Katze:** Album-Motiv Tafel „(3 + 4) · 5“. Ein Kostüm gibt es noch nicht.
+
+## 2026-12-14 – Neues Mathe-Thema „Zahlenstrahl“ mit Blättern A–E
+
+- **Anlass:** Laut Eltern gerade im Unterricht (Lehrbuch 1.5). Lehrplan 2.1.2 nennt den Zahlenstrahl ausdrücklich als Darstellung natürlicher Zahlen bis 1 Billion. Auf Nachfrage: eigenes Thema mit A–E in steigender Schwierigkeit (für sieben Stufen reicht der Stoff nicht ganz).
+- **Stufen:** A ablesen bis 100, B Einteilung finden (bis 1 000), C große Zahlen bis Millionen, D zwischen den Strichen, runden, Sprünge, Zeitstrahl, E Profi (nur Anfang und Ende beschriftet, Millionen, Begründen).
+- **Eine Zeichnung für Blatt und App** (`generator/render/zahlenstrahl.js`, im Browser-Bundle als `LW.zahlenstrahlSvg`). Aufgaben tragen ihren Strahl in `strahl`. Marken stehen nie auf einem beschrifteten Strich und weit genug auseinander, damit die Werte auf der Lösung lesbar bleiben.
+- **Eintragen:** Auf Papier zeichnet das Kind Pfeile mit Buchstaben in den leeren Strahl, die Lösung zeigt sie mit Wert. In der App gibt es keine Zeichenfläche, dort lautet die Frage „Welcher Pfeil zeigt auf …?“.
+- **Runden am Strahl:** Die Pfeile stehen nie genau in der Mitte, damit „näher an“ eindeutig ist.
+- **Sprünge:** Nach rechts als Bogen über dem Strahl, zurück als Bogen darunter, wie im Schulbuch. Unter einem Rückwärtsbogen steht keine Beschriftung.
+- **Zeitstrahl:** Jahreszahlen ohne Leerzeichen (1950, nicht 1 950), nie über 2026 hinaus.
+- **Katze:** Album-Motiv Zahlenstrahl mit goldenem Pfeil.

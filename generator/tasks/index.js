@@ -10,6 +10,7 @@ const MODULE = [
   require('./math/anspruchsvoll'),
   require('./math/roemisch'),
   require('./math/rechenregeln'),
+  require('./math/zahlenstrahl'),
   require('./deutsch/tiere'),
   require('./geschichte/steinzeit'),
 ];

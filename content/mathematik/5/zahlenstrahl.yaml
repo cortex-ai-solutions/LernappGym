@@ -1,0 +1,376 @@
+fach: mathematik
+klasse: 5
+thema: zahlenstrahl
+titel: "Zahlenstrahl"
+icon: "📏"
+reihenfolge: 11
+lehrplanbezug:
+  - "2.1.2 Natürliche Zahlen: natürliche Zahlen bis 1 Billion auf dem Zahlenstrahl darstellen und zwischen den Darstellungen wechseln"
+  - "2.1.2 Natürliche Zahlen: natürliche Zahlen ordnen und vergleichen"
+  - "2.1.2 Natürliche Zahlen: natürliche Zahlen auf vorgegebene Stellen runden"
+verifiziert: true
+quelle: "Lehrplan Mathematik Gymnasium Thüringen 2026 (Erprobungsfassung), Kap. 2.1.2, S. 16 – siehe curriculum/mathematik.yaml. Lehrbuch Fundamente der Mathematik 5, Abschnitt 1.5 Zahlenstrahl. Im Unterricht laut Angabe der Eltern vom 14.12.2026."
+erklaerung: |
+  Auf dem **Zahlenstrahl** stehen die Zahlen der Größe nach: links die kleinen, rechts die großen. Von Strich zu Strich ist der Abstand **immer gleich groß**.
+
+  **So liest du ab:**
+
+  1. Suche zwei beschriftete Striche, z. B. 200 und 300.
+  2. Zähle die Schritte dazwischen, z. B. 10 Schritte.
+  3. Ein Schritt ist dann 100 : 10 = **10**.
+  4. Zähle vom beschrifteten Strich aus weiter: 3 Schritte nach 200 sind **230**.
+
+  **Genau dazwischen:** Zeigt ein Pfeil in die Mitte zwischen 230 und 240, ist es **235**. Die Mitte zwischen zwei Zahlen: (230 + 240) : 2 = 235.
+
+  **Runden am Strahl:** Schau, zu welcher runden Zahl der Pfeil näher liegt. 3 700 liegt näher an 4 000 als an 3 000, also 3 700 ≈ 4 000.
+wissenswertes:
+  - "Der Zahlenstrahl hat einen Anfang, aber kein Ende. Der Pfeil rechts zeigt: Es geht immer weiter."
+  - "Ein Lineal, ein Thermometer und ein Zeitstrahl in Geschichte funktionieren genauso wie ein Zahlenstrahl."
+  - "Man muss nicht bei 0 anfangen. Oft zeigt man nur einen Ausschnitt, z. B. von 3 400 000 bis 3 500 000."
+aufgaben:
+  - id: gleich
+    typ: multiple_choice
+    frage: "Wie groß sind auf einem Zahlenstrahl die Abstände von Strich zu Strich?"
+    optionen: ["immer gleich groß", "werden nach rechts größer", "werden nach rechts kleiner"]
+    loesung: "immer gleich groß"
+    be: 1
+    schwierigkeit: 1
+    prioritaet: 3
+  - id: ablesen-klein
+    bezeichnung: "Ablesen bis 100"
+    typ: rechnung
+    generator: zs-ablesen
+    parameter: { schritt: [1, 2, 5], start: [0, 0], beschriftung: lang, marken: 3 }
+    be: 1
+    schwierigkeit: 1
+    prioritaet: 1
+  - id: schritt
+    bezeichnung: "Einteilung finden"
+    typ: rechnung
+    generator: zs-ablesen
+    parameter: { schritt: [10, 20, 25, 50], start: [0, 500], beschriftung: zwei, marken: 2, frageSchritt: true }
+    be: 1
+    schwierigkeit: 2
+    prioritaet: 1
+  - id: eintragen
+    bezeichnung: "Zahlen eintragen"
+    typ: rechnung
+    generator: zs-eintragen
+    parameter: { schritt: [10, 20, 50], start: [0, 500], beschriftung: zwei, marken: 3 }
+    be: 1
+    schwierigkeit: 2
+    prioritaet: 1
+  - id: gross
+    bezeichnung: "Große Zahlen ablesen"
+    typ: rechnung
+    generator: zs-ablesen
+    parameter: { schritt: [1000, 10000, 100000], start: [10000, 9000000], beschriftung: zwei, marken: 2 }
+    be: 1
+    schwierigkeit: 2
+    prioritaet: 1
+  - id: mitte
+    bezeichnung: "Zahl in der Mitte"
+    typ: rechnung
+    generator: zs-mitte
+    parameter: { abstand: [20, 40, 100, 200, 2000], bis: 10000 }
+    anzahl: 2
+    be: 1
+    schwierigkeit: 2
+    prioritaet: 2
+  - id: zwischen
+    bezeichnung: "Genau zwischen zwei Strichen"
+    typ: rechnung
+    generator: zs-ablesen
+    parameter: { schritt: [2, 10, 20, 100], start: [0, 1000], beschriftung: lang, marken: 2, teilung: 2 }
+    be: 1
+    schwierigkeit: 3
+    prioritaet: 1
+  - id: runden
+    bezeichnung: "Runden am Zahlenstrahl"
+    typ: rechnung
+    generator: zs-runden
+    parameter: { stelle: tausender, start: [1000, 20000] }
+    be: 1
+    schwierigkeit: 3
+    prioritaet: 2
+  - id: spruenge
+    bezeichnung: "Sprünge am Zahlenstrahl"
+    typ: rechnung
+    generator: zs-spruenge
+    parameter: { schritt: [5, 10, 50] , start: [0, 500] }
+    be: 1
+    schwierigkeit: 3
+    prioritaet: 2
+
+# Arbeitsblätter A–E mit steigender Schwierigkeit (Wunsch der Eltern, 14.12.2026)
+blaetter:
+  - variante: A
+    titel: "Ablesen bis 100"
+    aufgaben:
+      - id: gleich
+        typ: multiple_choice
+        frage: "Wie groß sind auf einem Zahlenstrahl die Abstände von Strich zu Strich?"
+        optionen: ["immer gleich groß", "werden nach rechts größer", "werden nach rechts kleiner"]
+        loesung: "immer gleich groß"
+        be: 1
+        schwierigkeit: 1
+      - id: einer
+        typ: rechnung
+        generator: zs-ablesen
+        parameter: { schritt: [1], start: [0, 0], beschriftung: lang, marken: 4 }
+        be: 1
+        schwierigkeit: 1
+      - id: schritt
+        typ: rechnung
+        generator: zs-ablesen
+        parameter: { schritt: [2, 5], start: [0, 0], beschriftung: lang, marken: 3, frageSchritt: true }
+        be: 1
+        schwierigkeit: 1
+      - id: eintragen
+        typ: rechnung
+        generator: zs-eintragen
+        parameter: { schritt: [1, 2], start: [0, 0], beschriftung: lang, marken: 3 }
+        be: 1
+        schwierigkeit: 2
+      - id: ausschnitt
+        typ: rechnung
+        generator: zs-ablesen
+        parameter: { schritt: [1, 2], start: [20, 50], beschriftung: lang, marken: 3, frageSchritt: true }
+        be: 1
+        schwierigkeit: 2
+      - id: mitte
+        typ: rechnung
+        generator: zs-mitte
+        parameter: { abstand: [2, 4, 6, 10, 20], bis: 100 }
+        anzahl: 4
+        be: 1
+        schwierigkeit: 2
+  - variante: B
+    titel: "Einteilung finden"
+    aufgaben:
+      - id: anfang
+        typ: richtig_falsch
+        frage: "Ein Zahlenstrahl muss immer bei 0 anfangen."
+        loesung: false
+        be: 1
+        schwierigkeit: 1
+      - id: zehner
+        typ: rechnung
+        generator: zs-ablesen
+        parameter: { schritt: [10, 20, 25, 50], start: [0, 500], beschriftung: zwei, marken: 3, frageSchritt: true }
+        be: 1
+        schwierigkeit: 1
+      - id: fuenfer
+        typ: rechnung
+        generator: zs-ablesen
+        parameter: { schritt: [5, 10, 20], start: [100, 900], beschriftung: zwei, marken: 3, frageSchritt: true }
+        be: 1
+        schwierigkeit: 1
+      - id: eintragen
+        typ: rechnung
+        generator: zs-eintragen
+        parameter: { schritt: [10, 20, 50], start: [0, 500], beschriftung: zwei, marken: 3 }
+        be: 1
+        schwierigkeit: 2
+      - id: mitte
+        typ: rechnung
+        generator: zs-mitte
+        parameter: { abstand: [20, 40, 100, 200], bis: 1000 }
+        anzahl: 4
+        be: 1
+        schwierigkeit: 2
+      - id: spruenge
+        typ: rechnung
+        generator: zs-spruenge
+        parameter: { schritt: [5, 10], start: [0, 100] }
+        be: 1
+        schwierigkeit: 2
+  - variante: C
+    titel: "Große Zahlen"
+    aufgaben:
+      - id: hunderter
+        typ: rechnung
+        generator: zs-ablesen
+        parameter: { schritt: [100, 200, 500], start: [1000, 9000], beschriftung: zwei, marken: 3, frageSchritt: true }
+        be: 1
+        schwierigkeit: 1
+      - id: tausender
+        typ: rechnung
+        generator: zs-ablesen
+        parameter: { schritt: [1000, 5000, 10000], start: [10000, 900000], beschriftung: zwei, marken: 3, frageSchritt: true }
+        be: 1
+        schwierigkeit: 1
+      - id: eintragen
+        typ: rechnung
+        generator: zs-eintragen
+        parameter: { schritt: [1000, 10000], start: [10000, 500000], beschriftung: zwei, marken: 3 }
+        be: 1
+        schwierigkeit: 2
+      - id: millionen
+        typ: rechnung
+        generator: zs-ablesen
+        parameter: { schritt: [100000, 1000000], start: [1000000, 90000000], beschriftung: zwei, marken: 3 }
+        be: 1
+        schwierigkeit: 2
+      - id: mitte
+        typ: rechnung
+        generator: zs-mitte
+        parameter: { abstand: [200, 2000, 20000, 200000], bis: 10000000 }
+        anzahl: 3
+        be: 1
+        schwierigkeit: 2
+      - id: runden
+        typ: rechnung
+        generator: zs-runden
+        parameter: { stelle: hunderter, start: [100, 9000] }
+        be: 1
+        schwierigkeit: 3
+  - variante: D
+    titel: "Zwischen den Strichen"
+    aufgaben:
+      - id: halbe
+        typ: rechnung
+        generator: zs-ablesen
+        parameter: { schritt: [2, 10, 20], start: [0, 1000], beschriftung: lang, marken: 3, teilung: 2 }
+        be: 1
+        schwierigkeit: 1
+      - id: halbe-gross
+        typ: rechnung
+        generator: zs-ablesen
+        parameter: { schritt: [100, 1000], start: [1000, 100000], beschriftung: zwei, marken: 3, teilung: 2 }
+        be: 1
+        schwierigkeit: 2
+      - id: runden-tausend
+        typ: rechnung
+        generator: zs-runden
+        parameter: { stelle: tausender, start: [1000, 90000] }
+        be: 1
+        schwierigkeit: 2
+      - id: runden-zehntausend
+        typ: rechnung
+        generator: zs-runden
+        parameter: { stelle: zehntausender, start: [10000, 900000] }
+        be: 1
+        schwierigkeit: 2
+      - id: spruenge
+        typ: rechnung
+        generator: zs-spruenge
+        parameter: { schritt: [50, 100, 1000], start: [0, 10000] }
+        be: 1
+        schwierigkeit: 2
+      - id: zeitstrahl
+        typ: rechnung
+        generator: zs-ablesen
+        parameter: { schritt: [1, 2, 5], start: [1700, 1900], beschriftung: zwei, marken: 3, jahre: true }
+        be: 1
+        schwierigkeit: 3
+  - variante: E
+    titel: "Profi"
+    aufgaben:
+      - id: weit
+        typ: rechnung
+        generator: zs-ablesen
+        parameter: { schritt: [25, 250, 2500], start: [0, 100000], beschriftung: weit, marken: 3, frageSchritt: true }
+        be: 1
+        schwierigkeit: 1
+      - id: halbe-millionen
+        typ: rechnung
+        generator: zs-ablesen
+        parameter: { schritt: [20000, 200000], start: [1000000, 50000000], beschriftung: weit, marken: 3, teilung: 2 }
+        be: 1
+        schwierigkeit: 2
+      - id: eintragen
+        typ: rechnung
+        generator: zs-eintragen
+        parameter: { schritt: [50000, 100000], start: [1000000, 9000000], beschriftung: weit, marken: 4 }
+        be: 1
+        schwierigkeit: 2
+      - id: runden
+        typ: rechnung
+        generator: zs-runden
+        parameter: { stelle: hunderttausender, start: [1000000, 90000000] }
+        be: 1
+        schwierigkeit: 2
+      - id: spruenge
+        typ: rechnung
+        generator: zs-spruenge
+        parameter: { schritt: [500, 1000, 5000], start: [0, 100000], beschriftung: zwei }
+        be: 1
+        schwierigkeit: 2
+      - id: falsch
+        typ: freitext
+        frage: "Lea zeichnet einen Zahlenstrahl. Sie schreibt 0, 10, 100 und 1 000 jeweils im gleichen Abstand nebeneinander. Was ist daran falsch?"
+        optionen:
+          - "Gleiche Abstände müssen gleich viel bedeuten. Von 0 bis 10 sind es 10, von 10 bis 100 aber 90."
+          - "Nichts, so sieht ein Zahlenstrahl aus."
+          - "Ein Zahlenstrahl darf nicht bei 0 anfangen."
+          - "Die Zahlen müssen von rechts nach links kleiner werden."
+        loesung: "Gleiche Abstände müssen gleich viel bedeuten. Von 0 bis 10 sind es 10, von 10 bis 100 aber 90."
+        erwartung: "Auf einem Zahlenstrahl steht jeder gleich große Abstand für gleich viel. Von 0 bis 10 sind es 10, von 10 bis 100 sind es 90 und von 100 bis 1 000 sind es 900. Die Abstände müssten also immer größer werden, oder Lea braucht eine andere Einteilung."
+        zeilen: 2
+        be: 2
+        schwierigkeit: 3
+
+# Klassenarbeit: "be" gilt für die ganze Aufgabe, "afb" ist der Anforderungsbereich I–III
+klassenarbeit:
+  - id: ka-ablesen
+    bezeichnung: "Klassenarbeit: Zahlen am Zahlenstrahl ablesen"
+    typ: rechnung
+    generator: zs-ablesen
+    parameter: { schritt: [10, 20, 50, 100], start: [0, 5000], beschriftung: zwei, marken: 3, frageSchritt: true }
+    be: 3
+    schwierigkeit: 1
+    afb: 1
+  - id: ka-eintragen
+    bezeichnung: "Klassenarbeit: Zahlen am Zahlenstrahl eintragen"
+    typ: rechnung
+    generator: zs-eintragen
+    parameter: { schritt: [100, 1000, 10000], start: [1000, 900000], beschriftung: zwei, marken: 3 }
+    be: 3
+    schwierigkeit: 1
+    afb: 1
+  - id: ka-gross
+    bezeichnung: "Klassenarbeit: Große Zahlen am Zahlenstrahl"
+    typ: rechnung
+    generator: zs-ablesen
+    parameter: { schritt: [10000, 100000, 1000000], start: [100000, 90000000], beschriftung: zwei, marken: 3 }
+    be: 3
+    schwierigkeit: 2
+    afb: 1
+  - id: ka-zwischen
+    bezeichnung: "Klassenarbeit: Zwischen den Strichen ablesen"
+    typ: rechnung
+    generator: zs-ablesen
+    parameter: { schritt: [20, 200, 2000], start: [0, 100000], beschriftung: weit, marken: 3, teilung: 2 }
+    be: 3
+    schwierigkeit: 2
+    afb: 2
+  - id: ka-runden
+    bezeichnung: "Klassenarbeit: Runden am Zahlenstrahl"
+    typ: rechnung
+    generator: zs-runden
+    parameter: { stelle: tausender, start: [1000, 900000] }
+    be: 2
+    schwierigkeit: 2
+    afb: 2
+  - id: ka-spruenge
+    bezeichnung: "Klassenarbeit: Sprünge am Zahlenstrahl"
+    typ: rechnung
+    generator: zs-spruenge
+    parameter: { schritt: [100, 500, 1000], start: [0, 100000], beschriftung: zwei }
+    be: 2
+    schwierigkeit: 2
+    afb: 2
+  - id: ka-falsch
+    typ: freitext
+    frage: "Lea zeichnet einen Zahlenstrahl. Sie schreibt 0, 10, 100 und 1 000 jeweils im gleichen Abstand nebeneinander. Was ist daran falsch?"
+    optionen:
+      - "Gleiche Abstände müssen gleich viel bedeuten. Von 0 bis 10 sind es 10, von 10 bis 100 aber 90."
+      - "Nichts, so sieht ein Zahlenstrahl aus."
+      - "Ein Zahlenstrahl darf nicht bei 0 anfangen."
+      - "Die Zahlen müssen von rechts nach links kleiner werden."
+    loesung: "Gleiche Abstände müssen gleich viel bedeuten. Von 0 bis 10 sind es 10, von 10 bis 100 aber 90."
+    erwartung: "Auf einem Zahlenstrahl steht jeder gleich große Abstand für gleich viel. Von 0 bis 10 sind es 10, von 10 bis 100 sind es 90 und von 100 bis 1 000 sind es 900. Die Abstände müssten also immer größer werden, oder Lea braucht eine andere Einteilung."
+    be: 2
+    schwierigkeit: 3
+    afb: 3

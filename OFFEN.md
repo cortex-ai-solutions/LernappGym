@@ -10,7 +10,8 @@
 - [ ] Drucken aus der installierten App auf den Pixel-Handys prüfen (`window.print()` in der PWA)
 - [ ] **Römische Zahlen (seit 22.11.2026):** Mit der Lehrkraft bzw. dem Heft abgleichen, bis zu welcher Zahl geübt wird (aktuell 1–3 999) und ob nur die Schreibweise mit Subtraktion (IV, IX …) gilt. Der Lehrplan legt das nicht fest.
 - [x] **Mathe-Lehrbuch:** Cornelsen „Fundamente der Mathematik 5“ (Thüringen)
-- [ ] **Zahlenstrahl** (1.5, laut Eltern am 14.12.2026 gerade im Unterricht) und **Maßstab** (Lehrbuch 1.10, im Erwartungshorizont unter „Größen“ genannt) fehlen noch als Themen
+- [x] **Zahlenstrahl** (1.5) als Thema mit Blättern A–E angelegt (14.12.2026)
+- [ ] **Maßstab** (Lehrbuch 1.10, im Erwartungshorizont unter „Größen“ genannt) fehlt noch als Thema
 - [ ] **Rechenregeln (seit 14.12.2026):** Schreibt die Klasse die äußere Klammer eckig [ ] oder rund? Kommen schon Potenzen vor (dann gälte „Potenz vor Punkt vor Strich“)? Was rechnet das Lehrbuch in einem Schritt zusammen?
 - [ ] **Deutsch:** Lehrbuch „Deutschbuch 5“ und Arbeitsheft bestätigen (Verlag/Ausgabe). Nächste Themen aus dem Arbeitsheft wären Vorgangsbeschreibung, Meinung begründen (Brief) und Sachtext lesen – Reihenfolge mit den Eltern abstimmen
 - [ ] **Deutsch-Test:** Wann ist der Test zur Tierbeschreibung, und welches Tier kam dran? Bewertet die Lehrerin mit einem eigenen Bogen? Dann die Checkliste auf dem Lösungsblatt daran anpassen

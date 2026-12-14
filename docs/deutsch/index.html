@@ -289,10 +289,11 @@ const { instanz } = require('./generate');
 const { fmt, parseZahl, gleich } = require('./lib/zahlen');
 const { stelleZusammen, notentabelle, note, kaCode } = require('./klassenarbeit');
 const { klassenarbeitKoerper } = require('./render/klassenarbeit');
+const { zahlenstrahlSvg } = require('./render/zahlenstrahl');
 
-module.exports = { instanz, fmt, parseZahl, gleich, stelleZusammen, notentabelle, note, kaCode, klassenarbeitKoerper };
+module.exports = { instanz, fmt, parseZahl, gleich, stelleZusammen, notentabelle, note, kaCode, klassenarbeitKoerper, zahlenstrahlSvg };
 
-}, {"./generate":1,"./lib/zahlen":5,"./klassenarbeit":17,"./render/klassenarbeit":18}],
+}, {"./generate":1,"./lib/zahlen":5,"./klassenarbeit":19,"./render/klassenarbeit":20,"./render/zahlenstrahl":16}],
 /* generate.js */ [function (module, exports, require) {
 // Macht aus einer Aufgabe der Inhaltsdatei eine konkrete Aufgabe (Instanz) – für Druck und Webapp gleich:
 // { id, typ, be, schwierigkeit, prioritaet, anweisung, teile: [{ label, text, loesung, antwort, eingabe, optionen? }],
@@ -406,6 +407,7 @@ const MODULE = [
   require('./math/anspruchsvoll'),
   require('./math/roemisch'),
   require('./math/rechenregeln'),
+  require('./math/zahlenstrahl'),
   require('./deutsch/tiere'),
   require('./geschichte/steinzeit'),
 ];
@@ -418,7 +420,7 @@ for (const g of MODULE.flat()) {
 
 module.exports = { GENERATOREN };
 
-}, {"./math/runden":4,"./math/zahldarstellung":6,"./math/rechnen":7,"./math/sachaufgaben":8,"./math/diagramm":10,"./math/groessen":9,"./math/kommazahlen":11,"./math/anspruchsvoll":12,"./math/roemisch":13,"./math/rechenregeln":14,"./deutsch/tiere":15,"./geschichte/steinzeit":16}],
+}, {"./math/runden":4,"./math/zahldarstellung":6,"./math/rechnen":7,"./math/sachaufgaben":8,"./math/diagramm":10,"./math/groessen":9,"./math/kommazahlen":11,"./math/anspruchsvoll":12,"./math/roemisch":13,"./math/rechenregeln":14,"./math/zahlenstrahl":15,"./deutsch/tiere":17,"./geschichte/steinzeit":18}],
 /* runden.js */ [function (module, exports, require) {
 const { fmt, runden, STELLEN, STELLEN_NAME } = require('../../lib/zahlen');
 
@@ -3072,6 +3074,275 @@ module.exports = [termBerechnen, klammerVergleich, klammernSetzen, regelFehler, 
 Object.assign(module.exports, { lies, wert, gueltig, rechenweg, schritte, text, formen, SAETZE, SACHE });
 
 }, {"../../lib/zahlen":5}],
+/* zahlenstrahl.js */ [function (module, exports, require) {
+// Zahlenstrahl (Lehrplan 2.1.2: natürliche Zahlen auf dem Zahlenstrahl darstellen, zwischen Darstellungen wechseln;
+// ordnen; runden). Jede Aufgabe trägt ihren Strahl in "strahl" (gezeichnet von render/zahlenstrahl.js).
+// Ein Strahl: Anfang "start", kleiner Schritt "schritt", "intervalle" kleine Schritte, jeder "lang"-te Strich ist lang.
+// Marken stehen auf Strichen (oder mit teilung 2 genau dazwischen), nie auf einem beschrifteten Strich.
+const { fmt, runden, STELLEN, STELLEN_NAME } = require('../../lib/zahlen');
+const { strichAbstand } = require('../../render/zahlenstrahl');
+
+const BUCHSTABEN = ['A', 'B', 'C', 'D', 'E'];
+
+function pruefeStrahl(p) {
+  if (!Array.isArray(p.schritt) || !p.schritt.length || !p.schritt.every((s) => Number.isInteger(s) && s >= 1)) throw new Error('schritt: Liste ganzer Zahlen ≥ 1 erwartet');
+  const [a, b] = p.start || [0, 0];
+  if (!Number.isInteger(a) || !Number.isInteger(b) || a < 0 || a > b) throw new Error('start: [min, max] erwartet');
+  if (p.beschriftung && !['lang', 'zwei', 'weit'].includes(p.beschriftung)) throw new Error('beschriftung: lang, zwei oder weit');
+  if (p.teilung === 2 && p.schritt.some((s) => s % 2)) throw new Error('teilung 2 braucht gerade Schritte (Mitte muss eine natürliche Zahl sein)');
+  if (p.marken && (p.marken < 1 || p.marken > 4)) throw new Error('marken: 1–4');
+}
+
+// Einteilung ziehen: 10, 15 oder 20 kleine Schritte; lange Striche alle 5 oder 10
+function baueStrahl(rng, p) {
+  const schritt = rng.pick(p.schritt);
+  const lang = rng.pick(p.lang || [5, 10]);
+  const intervalle = lang === 5 ? rng.pick([10, 15, 20]) : rng.pick([10, 20]);
+  const einheit = schritt * lang;
+  const [a, b] = p.start || [0, 0];
+  const start = Math.floor(rng.int(a, b) / einheit) * einheit;
+  const lange = [];
+  for (let i = 0; i <= intervalle; i += lang) lange.push(i);
+  let beschriftet;
+  if (p.beschriftung === 'weit') beschriftet = [0, intervalle];
+  else if (p.beschriftung === 'zwei') {
+    // zwei benachbarte lange Striche: daraus ergibt sich die Einteilung
+    const k = rng.int(0, lange.length - 2);
+    beschriftet = [lange[k], lange[k + 1]];
+  } else beschriftet = lange;
+  return { start, schritt, intervalle, lang, beschriftet, jahre: !!p.jahre };
+}
+
+const wertBei = (d, pos) => d.start + pos * d.schritt;
+const zeige = (d, w) => (d.jahre ? String(w) : fmt(w));
+
+// n Marken auf freien Plätzen, mit Mindestabstand (die Lösung schreibt den Wert über jede Marke)
+function setzeMarken(rng, d, n, { teilung = 1, verboten = () => false } = {}) {
+  const abstand = Math.max(2, Math.ceil(52 / strichAbstand(d.intervalle)));
+  const plaetze = [];
+  for (let i = 0; i < d.intervalle; i++) {
+    const pos = teilung === 2 ? i + 0.5 : i;
+    if (pos <= 0 || d.beschriftet.includes(pos) || verboten(pos)) continue;
+    plaetze.push(pos);
+  }
+  for (let versuch = 0; versuch < 200; versuch++) {
+    const wahl = rng.shuffle(plaetze).slice(0, n).sort((x, y) => x - y);
+    if (wahl.length < n) break;
+    if (wahl.every((pos, i) => i === 0 || pos - wahl[i - 1] >= abstand)) {
+      const namen = rng.shuffle(BUCHSTABEN.slice(0, n));
+      return wahl.map((pos, i) => ({ name: namen[i], pos, wert: wertBei(d, pos) })).sort((x, y) => x.name.localeCompare(y.name));
+    }
+  }
+  return null;
+}
+
+function strahlMitMarken(rng, p, n, optionen) {
+  for (let versuch = 0; versuch < 100; versuch++) {
+    const d = baueStrahl(rng, p);
+    const marken = setzeMarken(rng, d, n, optionen);
+    if (marken) return { ...d, marken };
+  }
+  throw new Error('Zahlenstrahl: keine Plätze für die Marken');
+}
+
+// "Welche Zahlen zeigen die Pfeile?" – auf Wunsch zuerst: "Wie groß ist ein Schritt?"
+const ablesen = {
+  name: 'zs-ablesen',
+  pruefe: pruefeStrahl,
+  erzeuge(p, rng) {
+    const d = strahlMitMarken(rng, p, p.marken || 3, { teilung: p.teilung });
+    const teile = [];
+    if (p.frageSchritt) teile.push({ text: 'Ein Schritt von Strich zu Strich =', loesung: d.schritt, antwort: zeige(d, d.schritt), eingabe: 'zahl', voll: true });
+    for (const m of d.marken) teile.push({ text: `${m.name} =`, loesung: m.wert, antwort: zeige(d, m.wert), eingabe: 'zahl' });
+    const was = d.jahre ? 'Welche Jahreszahlen zeigen die Pfeile auf dem Zeitstrahl?' : 'Welche Zahlen zeigen die Pfeile?';
+    const vorher = p.frageSchritt ? 'Finde zuerst heraus, wie groß ein Schritt ist. ' : '';
+    const mitte = p.teilung === 2 ? ' Die Pfeile zeigen genau in die Mitte zwischen zwei Strichen.' : '';
+    return { anweisung: `${vorher}${was}${mitte}`, strahl: d, teile, pruefung: { strahl: d } };
+  },
+};
+
+// "Trage die Zahlen ein: A = 30, B = 45 …" – auf Papier zeichnet das Kind Pfeile, in der App wählt es den Pfeil
+const eintragen = {
+  name: 'zs-eintragen',
+  pruefe: pruefeStrahl,
+  erzeuge(p, rng) {
+    const d0 = strahlMitMarken(rng, p, p.marken || 3, { teilung: p.teilung });
+    const d = { ...d0, marken: d0.marken.map((m) => ({ ...m, verdeckt: true })), eintragen: true };
+    const namen = d.marken.map((m) => m.name);
+    return {
+      anweisung: `Trage die Zahlen mit einem Pfeil und dem Buchstaben ein: ${d.marken.map((m) => `${m.name} = ${zeige(d, m.wert)}`).join(', ')}.`,
+      strahl: d,
+      teile: d.marken.map((m) => ({
+        text: `${m.name} = ${zeige(d, m.wert)}`, loesung: m.name, optionen: namen, antwort: m.name, eingabe: 'wahl',
+        frageWeb: `Welcher Pfeil zeigt auf ${zeige(d, m.wert)}?`,
+      })),
+      pruefung: { strahl: d },
+    };
+  },
+};
+
+// Runden am Strahl: Liegt der Pfeil näher am linken oder am rechten beschrifteten Strich?
+const rundenAmStrahl = {
+  name: 'zs-runden',
+  pruefe(p) {
+    if (!(p.stelle in STELLEN) || STELLEN[p.stelle] < 1) throw new Error('stelle: zehner, hunderter, tausender … erwartet');
+    const [a, b] = p.start || [];
+    if (!Number.isInteger(a) || !Number.isInteger(b) || a < 0 || a > b) throw new Error('start: [min, max] erwartet');
+  },
+  erzeuge(p, rng) {
+    const R = 10 ** STELLEN[p.stelle];
+    // zwei Rundungseinheiten mit je 10 kleinen Schritten, beschriftet sind nur die runden Zahlen
+    const d = { start: Math.floor(rng.int(...p.start) / R) * R, schritt: R / 10, intervalle: 20, lang: 5, beschriftet: [0, 10, 20] };
+    // nie genau in die Mitte (dort hilft „näher an“ nicht), nie auf eine runde Zahl
+    const marken = setzeMarken(rng, d, p.marken || 2, { verboten: (pos) => pos % 5 === 0 });
+    const s = { ...d, marken };
+    return {
+      anweisung: `Lies ab, welche Zahl der Pfeil zeigt. Runde sie auf ${STELLEN_NAME[p.stelle]}: Zu welcher beschrifteten Zahl liegt der Pfeil näher?`,
+      strahl: s,
+      teile: marken.map((m) => {
+        const r = runden(m.wert, p.stelle);
+        return { text: `${m.name} gerundet auf ${STELLEN_NAME[p.stelle]} =`, loesung: r, antwort: `${fmt(m.wert)} ≈ ${fmt(r)}`, eingabe: 'zahl', voll: true };
+      }),
+      pruefung: { strahl: s, stelle: p.stelle },
+    };
+  },
+};
+
+// Sprünge: Wo beginnt der Frosch, wo landet er?
+const spruenge = {
+  name: 'zs-spruenge',
+  pruefe: pruefeStrahl,
+  erzeuge(p, rng) {
+    for (;;) {
+      const d = baueStrahl(rng, { ...p, beschriftung: p.beschriftung || 'lang' });
+      const von = rng.int(1, 8);
+      if (d.beschriftet.includes(von)) continue;
+      const vor = rng.int(4, 9);
+      const zurueck = rng.pick([-1, 1]) * rng.int(2, 5);
+      const mitte = von + vor;
+      const ende = mitte + zurueck;
+      if (mitte > d.intervalle || ende < 0 || ende > d.intervalle || ende === von || d.beschriftet.includes(ende)) continue;
+      // der Rückwärtsbogen hängt unter dem Strahl: dort darf keine Beschriftung im Weg stehen
+      if (zurueck < 0 && d.beschriftet.some((i) => i > ende && i < mitte)) continue;
+      const text = (k) => `${k > 0 ? '+' : '−'} ${zeige(d, Math.abs(k) * d.schritt)}`;
+      const s = { ...d, spruenge: [{ von, bis: mitte, text: text(vor), hoch: 32 }, { von: mitte, bis: ende, text: text(zurueck), hoch: 18 }] };
+      const a = wertBei(d, von);
+      const b = wertBei(d, ende);
+      return {
+        anweisung: zurueck < 0
+          ? 'Ein Frosch springt auf dem Zahlenstrahl, zuerst den Bogen oben nach rechts, dann den Bogen unten zurück. Bei welcher Zahl startet er, wo landet er?'
+          : 'Ein Frosch springt auf dem Zahlenstrahl, zuerst den hohen Bogen, dann den flachen. Bei welcher Zahl startet er, wo landet er?',
+        strahl: s,
+        teile: [
+          { text: 'Start =', loesung: a, antwort: zeige(d, a), eingabe: 'zahl' },
+          { text: 'Ziel =', loesung: b, antwort: `${zeige(d, a)} ${text(vor)} ${text(zurueck)} = ${zeige(d, b)}`, eingabe: 'zahl', voll: true },
+        ],
+        pruefung: { strahl: s },
+      };
+    }
+  },
+};
+
+// "Welche Zahl liegt genau in der Mitte zwischen 2 400 und 2 600?"
+const mitte = {
+  name: 'zs-mitte',
+  pruefe(p) {
+    if (!Array.isArray(p.abstand) || !p.abstand.every((a) => Number.isInteger(a) && a >= 2 && a % 2 === 0)) throw new Error('abstand: Liste gerader Zahlen ≥ 2 erwartet');
+    if (!Number.isInteger(p.bis) || p.bis < 10) throw new Error('bis: größte Zahl erwartet');
+  },
+  erzeuge(p, rng) {
+    const teile = [];
+    const gesehen = new Set();
+    while (teile.length < (p.anzahl || 1)) {
+      const d = rng.pick(p.abstand);
+      const einheit = d >= 20 ? d / 2 : 1;
+      const a = einheit * rng.int(0, Math.floor((p.bis - d) / einheit));
+      const b = a + d;
+      const m = (a + b) / 2;
+      if (gesehen.has(a)) continue;
+      gesehen.add(a);
+      teile.push({ text: `zwischen ${fmt(a)} und ${fmt(b)}`, loesung: m, antwort: `(${fmt(a)} + ${fmt(b)}) : 2 = ${fmt(m)}`, eingabe: 'zahl', voll: true, pruefung: { a, b } });
+    }
+    return { anweisung: 'Welche Zahl liegt auf dem Zahlenstrahl genau in der Mitte?', teile };
+  },
+};
+
+module.exports = [ablesen, eintragen, rundenAmStrahl, spruenge, mitte];
+Object.assign(module.exports, { baueStrahl, wertBei });
+
+}, {"../../lib/zahlen":5,"../../render/zahlenstrahl":16}],
+/* zahlenstrahl.js */ [function (module, exports, require) {
+// Zahlenstrahl als SVG – für Druck (schwarz-weiß, Maße in mm) und App (Gold auf Teal), eine Zeichnung für beides.
+// d = { start, schritt, intervalle, lang, beschriftet: [Strich-Nummern], marken: [{ name, pos, wert, verdeckt }],
+//       spruenge: [{ von, bis, text, hoch }], jahre, eintragen }
+// pos zählt in kleinen Schritten ab dem Anfang (0 = start, 2.5 = mitten zwischen Strich 2 und 3).
+// verdeckt: auf dem leeren Blatt nicht gezeigt (Kind trägt ein), auf der Lösung und in der App schon.
+const { fmt } = require('../lib/zahlen');
+
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+// Breite in Zeichen-Einheiten; der Rand lässt Platz für lange Zahlen wie 29 400 000 am ersten und letzten Strich
+const W = 340;
+const RAND = 32;
+// Abstand zweier Striche (auch die Generatoren brauchen ihn, damit Marken nicht zu eng stehen)
+const strichAbstand = (intervalle) => (W - 2 * RAND - 10) / intervalle;
+
+function zahlenstrahlSvg(d, { ziel = 'druck', loesung = false } = {}) {
+  const app = ziel === 'app';
+  const schritt = strichAbstand(d.intervalle);
+  const x = (pos) => RAND + pos * schritt;
+  const zeige = (w) => (d.jahre ? String(w) : fmt(w));
+  const marken = (d.marken || []).filter((m) => app || loesung || !m.verdeckt);
+  const spruenge = d.spruenge || [];
+  // Sprünge nach rechts als Bogen über dem Strahl, nach links darunter (wie im Schulbuch, nichts überdeckt sich)
+  const zurueck = spruenge.some((s) => s.bis < s.von);
+  // Platz über dem Strahl: Pfeile mit Buchstaben, auf der Lösung zusätzlich der Wert; Sprünge als Bögen
+  const oben = spruenge.length ? 46 : marken.length ? (loesung && !app ? 42 : 28) : 8;
+  const y = oben + 10;
+  const H = y + (zurueck ? 42 : 30);
+  const farbe = app ? '#E8C97D' : '#000';
+  const fs = app ? 12 : 8.5;
+  const teile = [];
+  teile.push(`<line x1="${RAND - 6}" y1="${y}" x2="${W - RAND + 4}" y2="${y}" stroke="${farbe}" stroke-width="${app ? 1.6 : 0.9}"/>`);
+  teile.push(`<path d="M${W - RAND + 4} ${y - 4} L${W - RAND + 10} ${y} L${W - RAND + 4} ${y + 4} Z" fill="${farbe}"/>`);
+  for (let i = 0; i <= d.intervalle; i++) {
+    const lang = i % d.lang === 0;
+    const h = lang ? 8 : 4.5;
+    teile.push(`<line x1="${x(i)}" y1="${y - h}" x2="${x(i)}" y2="${y + h}" stroke="${farbe}" stroke-width="${lang ? (app ? 1.6 : 0.9) : (app ? 1 : 0.5)}"/>`);
+  }
+  for (const i of d.beschriftet || []) {
+    teile.push(`<text x="${x(i)}" y="${y + 8 + fs + 2}" font-size="${fs}" text-anchor="middle">${esc(zeige(d.start + i * d.schritt))}</text>`);
+  }
+  marken.forEach((m) => {
+    const mx = x(m.pos);
+    teile.push(`<line x1="${mx}" y1="${y - 22}" x2="${mx}" y2="${y - 6}" stroke="${app ? '#F5F0E6' : '#000'}" stroke-width="${app ? 1.6 : 0.8}"/>`);
+    teile.push(`<path d="M${mx - 3.5} ${y - 9} L${mx} ${y - 3} L${mx + 3.5} ${y - 9} Z" fill="${app ? '#F5F0E6' : '#000'}"/>`);
+    teile.push(`<text x="${mx}" y="${y - 25}" font-size="${fs + 1}" font-weight="700" text-anchor="middle">${esc(m.name)}</text>`);
+    // Lösung: Wert über dem Buchstaben (die Generatoren halten Marken weit genug auseinander)
+    if (loesung && !app) teile.push(`<text x="${mx}" y="${y - 37}" font-size="${fs}" font-weight="700" text-anchor="middle">${esc(zeige(m.wert))}</text>`);
+  });
+  for (const s of spruenge) {
+    const x1 = x(s.von);
+    const x2 = x(s.bis);
+    const vor = x2 > x1;
+    // r = Richtung von der Linie weg: -1 nach oben, +1 nach unten
+    const r = vor ? -1 : 1;
+    const hoch = vor ? s.hoch || 30 : 14;
+    const y0 = y + r * 3;
+    teile.push(`<path d="M${x1} ${y0} Q${(x1 + x2) / 2} ${y0 + r * 2 * hoch} ${x2} ${y0}" fill="none" stroke="${farbe}" stroke-width="${app ? 1.5 : 0.8}"/>`);
+    teile.push(`<path d="M${x2 + (vor ? -4 : 4)} ${y0 + r * 6} L${x2} ${y0} L${x2 + (vor ? -7 : 7)} ${y0 + r * 2} Z" fill="${farbe}"/>`);
+    const ty = vor ? y0 - hoch - 4 : y0 + hoch + fs + 3;
+    teile.push(`<text x="${(x1 + x2) / 2}" y="${ty}" font-size="${fs}" font-weight="700" text-anchor="middle">${esc(s.text)}</text>`);
+  }
+  const titel = `Zahlenstrahl ab ${zeige(d.start)}, ein Schritt ist ${zeige(d.schritt)}`;
+  return app
+    ? `<svg class="diagramm zahlenstrahl" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(titel)}">${teile.join('')}</svg>`
+    : `<svg class="grafik zahlenstrahl" viewBox="0 0 ${W} ${H}" width="170mm" role="img" aria-label="${esc(titel)}"><g font-family="Inter, sans-serif">${teile.join('')}</g></svg>`;
+}
+
+module.exports = { zahlenstrahlSvg, strichAbstand };
+
+}, {"../lib/zahlen":5}],
 /* tiere.js */ [function (module, exports, require) {
 // Deutsch Kl. 5: Tiere beschreiben (Lehrplan Deutsch 2026, 2.1.4 Schreiben: informieren – beschreiben, Stichpunkterstellung).
 // Eigene Texte, keine Schulbuchtexte. Ein Arbeitsblatt (Variante A–E) behandelt durchgehend ein Tier;
@@ -3750,12 +4021,13 @@ function klassenarbeitKoerper(ka, { loesung = false, fach = 'mathematik', klasse
 
 module.exports = { klassenarbeitKoerper, AFB_NAME };
 
-}, {"./aufgabe":19}],
+}, {"./aufgabe":21}],
 /* aufgabe.js */ [function (module, exports, require) {
 // Eine Aufgabe (Instanz aus generate.js) als Druck-HTML: je nach Eingabeart Schreiblinie, Kästchen, Ankreuzfeld,
 // Kästchenraster oder Diagramm. Im Lösungsmodus stehen die Antworten an derselben Stelle wie die leeren Felder.
 // Ohne Dateizugriff, damit es auch im Browser läuft (Klassenarbeit wird auf dem Handy zusammengestellt).
 const { diagramm, striche, raster, esc } = require('./svg');
+const { zahlenstrahlSvg } = require('./zahlenstrahl');
 const { fmt } = require('../lib/zahlen');
 
 const FACH = { mathematik: 'Mathematik', latein: 'Latein', geschichte: 'Geschichte', deutsch: 'Deutsch' };
@@ -3841,7 +4113,11 @@ function aufgabeHtml(a, nr, { loesung, mitBe }) {
   const kopf = `<div class="aufgabe-kopf"><span class="nr">${nr}</span><span class="anweisung">${zahlenMono(a.anweisung)}</span>${mitBe ? `<span class="be">${a.be} BE</span>` : `<span class="stufe" title="Schwierigkeit">${stufe(a.schwierigkeit)}</span>`}</div>`;
   let koerper = '';
   if (a.daten) koerper += datenHtml(a.daten, loesung);
-  if (a.teile[0].eingabe === 'zeichnung') {
+  if (a.strahl) koerper += zahlenstrahlSvg(a.strahl, { loesung });
+  // Zahlen eintragen: auf Papier zeichnet das Kind in den Strahl, die Teilfragen gibt es nur in der App
+  if (a.strahl && a.strahl.eintragen) {
+    /* Pfeile stehen im Strahl, auf der Lösung mit Wert */
+  } else if (a.teile[0].eingabe === 'zeichnung') {
     /* Zeichenfläche steckt schon in datenHtml */
   } else if (a.teile[0].eingabe === 'paare') {
     const paare = a.teile[0].paare;
@@ -3862,7 +4138,7 @@ function aufgabeHtml(a, nr, { loesung, mitBe }) {
 
 module.exports = { aufgabeHtml, teilHtml, zahlenMono, esc, WELLE, FACH };
 
-}, {"./svg":20,"../lib/zahlen":5}],
+}, {"./svg":22,"./zahlenstrahl":16,"../lib/zahlen":5}],
 /* svg.js */ [function (module, exports, require) {
 // Schwarz-Weiß-taugliche SVG-Grafiken für den Druck: Diagramme, Strichlisten, Kästchenraster.
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -4137,7 +4413,7 @@ module.exports = { diagramm, striche, raster, esc };
   };
 })();
 </script>
-<script>window.KATZE_DATEN = {"themen":[{"fach":"mathematik","fachTitel":"Mathematik","thema":"grosse-zahlen","titel":"Große Zahlen lesen und schreiben"},{"fach":"mathematik","fachTitel":"Mathematik","thema":"runden","titel":"Natürliche Zahlen runden"},{"fach":"mathematik","fachTitel":"Mathematik","thema":"grundrechenarten","titel":"Rechnen mit natürlichen Zahlen"},{"fach":"mathematik","fachTitel":"Mathematik","thema":"sachaufgaben","titel":"Sachaufgaben lösen"},{"fach":"mathematik","fachTitel":"Mathematik","thema":"daten-diagramme","titel":"Daten erfassen und darstellen"},{"fach":"mathematik","fachTitel":"Mathematik","thema":"laengen-massen","titel":"Längen und Massen umrechnen"},{"fach":"mathematik","fachTitel":"Mathematik","thema":"zeit","titel":"Zeit umrechnen"},{"fach":"mathematik","fachTitel":"Mathematik","thema":"kommazahlen","titel":"Kommazahlen: Komma verschieben und rechnen"},{"fach":"mathematik","fachTitel":"Mathematik","thema":"roemische-zahlen","titel":"Römische Zahlen"},{"fach":"mathematik","fachTitel":"Mathematik","thema":"rechenregeln","titel":"Rechenregeln und Klammern"},{"fach":"deutsch","fachTitel":"Deutsch","thema":"tiere-beschreiben","titel":"Tiere beschreiben"},{"fach":"geschichte","fachTitel":"Geschichte","thema":"steinzeit","titel":"Steinzeit und Metallzeit"}],"codes":{"1lz6q16":"mathematik/grosse-zahlen/A","1ip046v":"mathematik/grosse-zahlen/B","1eqequ6":"mathematik/grosse-zahlen/C","g9b4t9":"mathematik/grosse-zahlen/D","wv524b":"mathematik/grosse-zahlen/E","16aqctz":"mathematik/runden/A","5t6wdt":"mathematik/runden/B","zagwwe":"mathematik/runden/C","118qvgh":"mathematik/runden/D","1377ce6":"mathematik/runden/E","m0a4u4":"mathematik/grundrechenarten/A","icwah5":"mathematik/grundrechenarten/B","1mx3ssk":"mathematik/grundrechenarten/C","gpx1ng":"mathematik/grundrechenarten/D","187n68q":"mathematik/grundrechenarten/E","c3izyh":"mathematik/sachaufgaben/A","1yrvh3b":"mathematik/sachaufgaben/B","rdpjg8":"mathematik/sachaufgaben/C","dd888c":"mathematik/sachaufgaben/D","loth5r":"mathematik/sachaufgaben/E","2562or":"mathematik/daten-diagramme/A","1msys7m":"mathematik/daten-diagramme/B","13his9o":"mathematik/daten-diagramme/C","b4tqk8":"mathematik/daten-diagramme/D","eju6gu":"mathematik/daten-diagramme/E","93emk":"mathematik/laengen-massen/A","4n5nuj":"mathematik/laengen-massen/B","lwx7zo":"mathematik/laengen-massen/C","1sk6d0z":"mathematik/laengen-massen/D","1p8frfa":"mathematik/laengen-massen/E","17syooi":"mathematik/zeit/A","beb8e4":"mathematik/zeit/B","1cllt4x":"mathematik/zeit/C","nma5px":"mathematik/zeit/D","6bk8v3":"mathematik/zeit/E","fqnpzo":"mathematik/kommazahlen/A","bwp267":"mathematik/kommazahlen/B","qspk87":"mathematik/kommazahlen/C","jrjgu5":"mathematik/kommazahlen/D","7gbxqd":"mathematik/kommazahlen/E","1hdm59i":"mathematik/roemische-zahlen/A","1k0bxw8":"mathematik/roemische-zahlen/B","171a00p":"mathematik/roemische-zahlen/C","g1gdod":"mathematik/roemische-zahlen/D","19flgkq":"mathematik/roemische-zahlen/E","ti0i92":"mathematik/rechenregeln/A","qv6fyo":"mathematik/rechenregeln/B","vp7shz":"mathematik/rechenregeln/C","dff0z4":"mathematik/rechenregeln/D","19crf39":"mathematik/rechenregeln/E","hwq1af":"mathematik/rechenregeln/F","1l27cti":"mathematik/rechenregeln/G","1i7or4o":"deutsch/tiere-beschreiben/A","1o4g76l":"deutsch/tiere-beschreiben/B","1aaclfl":"deutsch/tiere-beschreiben/C","rtxx0p":"deutsch/tiere-beschreiben/D","1jsc194":"deutsch/tiere-beschreiben/E","1uw2x0v":"geschichte/steinzeit/A","1a4k8g":"geschichte/steinzeit/B","f31wuc":"geschichte/steinzeit/C","1tn7hsj":"geschichte/steinzeit/D","gm445j":"geschichte/steinzeit/E"}};</script>
+<script>window.KATZE_DATEN = {"themen":[{"fach":"mathematik","fachTitel":"Mathematik","thema":"grosse-zahlen","titel":"Große Zahlen lesen und schreiben"},{"fach":"mathematik","fachTitel":"Mathematik","thema":"runden","titel":"Natürliche Zahlen runden"},{"fach":"mathematik","fachTitel":"Mathematik","thema":"grundrechenarten","titel":"Rechnen mit natürlichen Zahlen"},{"fach":"mathematik","fachTitel":"Mathematik","thema":"sachaufgaben","titel":"Sachaufgaben lösen"},{"fach":"mathematik","fachTitel":"Mathematik","thema":"daten-diagramme","titel":"Daten erfassen und darstellen"},{"fach":"mathematik","fachTitel":"Mathematik","thema":"laengen-massen","titel":"Längen und Massen umrechnen"},{"fach":"mathematik","fachTitel":"Mathematik","thema":"zeit","titel":"Zeit umrechnen"},{"fach":"mathematik","fachTitel":"Mathematik","thema":"kommazahlen","titel":"Kommazahlen: Komma verschieben und rechnen"},{"fach":"mathematik","fachTitel":"Mathematik","thema":"roemische-zahlen","titel":"Römische Zahlen"},{"fach":"mathematik","fachTitel":"Mathematik","thema":"rechenregeln","titel":"Rechenregeln und Klammern"},{"fach":"mathematik","fachTitel":"Mathematik","thema":"zahlenstrahl","titel":"Zahlenstrahl"},{"fach":"deutsch","fachTitel":"Deutsch","thema":"tiere-beschreiben","titel":"Tiere beschreiben"},{"fach":"geschichte","fachTitel":"Geschichte","thema":"steinzeit","titel":"Steinzeit und Metallzeit"}],"codes":{"1lz6q16":"mathematik/grosse-zahlen/A","1ip046v":"mathematik/grosse-zahlen/B","1eqequ6":"mathematik/grosse-zahlen/C","g9b4t9":"mathematik/grosse-zahlen/D","wv524b":"mathematik/grosse-zahlen/E","16aqctz":"mathematik/runden/A","5t6wdt":"mathematik/runden/B","zagwwe":"mathematik/runden/C","118qvgh":"mathematik/runden/D","1377ce6":"mathematik/runden/E","m0a4u4":"mathematik/grundrechenarten/A","icwah5":"mathematik/grundrechenarten/B","1mx3ssk":"mathematik/grundrechenarten/C","gpx1ng":"mathematik/grundrechenarten/D","187n68q":"mathematik/grundrechenarten/E","c3izyh":"mathematik/sachaufgaben/A","1yrvh3b":"mathematik/sachaufgaben/B","rdpjg8":"mathematik/sachaufgaben/C","dd888c":"mathematik/sachaufgaben/D","loth5r":"mathematik/sachaufgaben/E","2562or":"mathematik/daten-diagramme/A","1msys7m":"mathematik/daten-diagramme/B","13his9o":"mathematik/daten-diagramme/C","b4tqk8":"mathematik/daten-diagramme/D","eju6gu":"mathematik/daten-diagramme/E","93emk":"mathematik/laengen-massen/A","4n5nuj":"mathematik/laengen-massen/B","lwx7zo":"mathematik/laengen-massen/C","1sk6d0z":"mathematik/laengen-massen/D","1p8frfa":"mathematik/laengen-massen/E","17syooi":"mathematik/zeit/A","beb8e4":"mathematik/zeit/B","1cllt4x":"mathematik/zeit/C","nma5px":"mathematik/zeit/D","6bk8v3":"mathematik/zeit/E","fqnpzo":"mathematik/kommazahlen/A","bwp267":"mathematik/kommazahlen/B","qspk87":"mathematik/kommazahlen/C","jrjgu5":"mathematik/kommazahlen/D","7gbxqd":"mathematik/kommazahlen/E","1hdm59i":"mathematik/roemische-zahlen/A","1k0bxw8":"mathematik/roemische-zahlen/B","171a00p":"mathematik/roemische-zahlen/C","g1gdod":"mathematik/roemische-zahlen/D","19flgkq":"mathematik/roemische-zahlen/E","ti0i92":"mathematik/rechenregeln/A","qv6fyo":"mathematik/rechenregeln/B","vp7shz":"mathematik/rechenregeln/C","dff0z4":"mathematik/rechenregeln/D","19crf39":"mathematik/rechenregeln/E","hwq1af":"mathematik/rechenregeln/F","1l27cti":"mathematik/rechenregeln/G","35rs96":"mathematik/zahlenstrahl/A","767xqg":"mathematik/zahlenstrahl/B","mmm5fc":"mathematik/zahlenstrahl/C","12c5l00":"mathematik/zahlenstrahl/D","m78c3i":"mathematik/zahlenstrahl/E","1i7or4o":"deutsch/tiere-beschreiben/A","1o4g76l":"deutsch/tiere-beschreiben/B","1aaclfl":"deutsch/tiere-beschreiben/C","rtxx0p":"deutsch/tiere-beschreiben/D","1jsc194":"deutsch/tiere-beschreiben/E","1uw2x0v":"geschichte/steinzeit/A","1a4k8g":"geschichte/steinzeit/B","f31wuc":"geschichte/steinzeit/C","1tn7hsj":"geschichte/steinzeit/D","gm445j":"geschichte/steinzeit/E"}};</script>
 <script>/* LERNWERK – die Lernkatze. Eigene Figur nach dem Familienkater Maurice (keine fremde Comicfigur).
    Sie wird als SVG gezeichnet; Name, Fell, Augen, Decke, Kopf- und Halsteil wählt das Kind im Kleiderschrank.
    Manche Teile und die Bilder im Katzenalbum werden durchs Lernen freigeschaltet, Gold-Bilder über den
@@ -4225,7 +4501,7 @@ module.exports = { diagramm, striche, raster, esc };
   var MOTIV = {
     'mathematik/grosse-zahlen': 'schild', 'mathematik/runden': 'zielscheibe', 'mathematik/grundrechenarten': 'tafel',
     'mathematik/sachaufgaben': 'buch', 'mathematik/daten-diagramme': 'diagramm', 'mathematik/laengen-massen': 'lineal',
-    'mathematik/zeit': 'uhr', 'mathematik/kommazahlen': 'komma', 'mathematik/roemische-zahlen': 'steintafel', 'mathematik/rechenregeln': 'klammertafel',
+    'mathematik/zeit': 'uhr', 'mathematik/kommazahlen': 'komma', 'mathematik/roemische-zahlen': 'steintafel', 'mathematik/rechenregeln': 'klammertafel', 'mathematik/zahlenstrahl': 'zahlenstrahl',
     'deutsch/tiere-beschreiben': 'steckbrief', 'geschichte/steinzeit': 'faustkeil',
   };
   // Verkleidung der Katze auf den Album-Bildern eines Themas (optional): die „römische Katze“, die Steinzeit-Katze
@@ -4258,6 +4534,14 @@ module.exports = { diagramm, striche, raster, esc };
     // Tafel mit einem Term samt Klammer (Rechenregeln)
     klammertafel: '<rect x="54" y="132" width="92" height="36" rx="4" fill="#2f5d50" stroke="' + GOLD_DUNKEL + '" stroke-width="3"/>' +
       '<text x="100" y="155.5" text-anchor="middle" font-size="14" font-weight="700" fill="#f6eedf" font-family="system-ui,sans-serif">(3 + 4) · 5</text>',
+    // Zahlenstrahl mit Strichen, Pfeilspitze und goldenem Pfeil von oben
+    zahlenstrahl: (function () {
+      var t = '';
+      for (var i = 0; i <= 10; i++) t += '<path d="M' + (56 + i * 8) + ' ' + (i % 5 === 0 ? 150 : 153) + ' v' + (i % 5 === 0 ? 14 : 8) + '" stroke="' + LINIE + '" stroke-width="' + (i % 5 === 0 ? 2.4 : 1.6) + '"/>';
+      return '<rect x="48" y="132" width="104" height="40" rx="5" fill="#f6eedf" stroke="' + GOLD_DUNKEL + '" stroke-width="3"/>' +
+        '<path d="M52 157 H146" stroke="' + LINIE + '" stroke-width="2.4"/><path d="M144 153 L150 157 L144 161 Z" fill="' + LINIE + '"/>' + t +
+        '<path d="M88 137 V149" stroke="' + GOLD_DUNKEL + '" stroke-width="2.6"/><path d="M84 146 L88 152 L92 146 Z" fill="' + GOLD_DUNKEL + '"/>';
+    })(),
     // Steckbrief-Zettel mit Zeilen und Bleistift (Deutsch: Tiere beschreiben)
     steckbrief: '<rect x="58" y="130" width="84" height="40" rx="4" fill="#f6eedf" stroke="' + GOLD_DUNKEL + '" stroke-width="3"/>' +
       '<text x="66" y="143" font-size="9.5" font-weight="700" fill="#5a3e00" font-family="system-ui,sans-serif">STECKBRIEF</text>' +
@@ -4402,7 +4686,7 @@ module.exports = { diagramm, striche, raster, esc };
     return '<svg class="katze" viewBox="0 0 200 200" aria-hidden="true" focusable="false"><g' + kl + '>' + s.join('') + '</g></svg>';
   }
   var SCHWANZ = 'M140 162 C180 162 184 120 164 106';
-  var BREIT = ['schild', 'tafel', 'buch', 'diagramm', 'steintafel', 'steckbrief', 'klammertafel']; // Pfoten halten diese Requisiten von unten an den Ecken
+  var BREIT = ['schild', 'tafel', 'buch', 'diagramm', 'steintafel', 'steckbrief', 'klammertafel', 'zahlenstrahl']; // Pfoten halten diese Requisiten von unten an den Ecken
   var OHREN = '<path d="M54 72 L49 30 Q50 22 58 26 L88 45 Z"/><path d="M146 72 L151 30 Q150 22 142 26 L112 45 Z"/>';
   // Kuscheldecke mit flauschigem Rand: kleine Bögen entlang einer flachen Kurve
   var DECKE = (function () {
@@ -5158,6 +5442,7 @@ module.exports = { diagramm, striche, raster, esc };
     var t = u.t;
     var koerper = '';
     if (u.a.daten && u.a.daten.zeigen === 'diagramm') koerper += diagrammSvg(u.a.daten);
+    if (u.a.strahl) koerper += LW.zahlenstrahlSvg(u.a.strahl, { ziel: 'app' });
     if (t.eingabe === 'zahl' || t.eingabe === 'wort') {
       koerper += (f.label ? '<label class="label" for="antwort">' + esc(f.label) + '</label>' : '') +
         (t.eingabe === 'zahl'

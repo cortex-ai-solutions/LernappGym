@@ -2,6 +2,7 @@
 // Kästchenraster oder Diagramm. Im Lösungsmodus stehen die Antworten an derselben Stelle wie die leeren Felder.
 // Ohne Dateizugriff, damit es auch im Browser läuft (Klassenarbeit wird auf dem Handy zusammengestellt).
 const { diagramm, striche, raster, esc } = require('./svg');
+const { zahlenstrahlSvg } = require('./zahlenstrahl');
 const { fmt } = require('../lib/zahlen');
 
 const FACH = { mathematik: 'Mathematik', latein: 'Latein', geschichte: 'Geschichte', deutsch: 'Deutsch' };
@@ -87,7 +88,11 @@ function aufgabeHtml(a, nr, { loesung, mitBe }) {
   const kopf = `<div class="aufgabe-kopf"><span class="nr">${nr}</span><span class="anweisung">${zahlenMono(a.anweisung)}</span>${mitBe ? `<span class="be">${a.be} BE</span>` : `<span class="stufe" title="Schwierigkeit">${stufe(a.schwierigkeit)}</span>`}</div>`;
   let koerper = '';
   if (a.daten) koerper += datenHtml(a.daten, loesung);
-  if (a.teile[0].eingabe === 'zeichnung') {
+  if (a.strahl) koerper += zahlenstrahlSvg(a.strahl, { loesung });
+  // Zahlen eintragen: auf Papier zeichnet das Kind in den Strahl, die Teilfragen gibt es nur in der App
+  if (a.strahl && a.strahl.eintragen) {
+    /* Pfeile stehen im Strahl, auf der Lösung mit Wert */
+  } else if (a.teile[0].eingabe === 'zeichnung') {
     /* Zeichenfläche steckt schon in datenHtml */
   } else if (a.teile[0].eingabe === 'paare') {
     const paare = a.teile[0].paare;

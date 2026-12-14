@@ -422,6 +422,7 @@
     var t = u.t;
     var koerper = '';
     if (u.a.daten && u.a.daten.zeigen === 'diagramm') koerper += diagrammSvg(u.a.daten);
+    if (u.a.strahl) koerper += LW.zahlenstrahlSvg(u.a.strahl, { ziel: 'app' });
     if (t.eingabe === 'zahl' || t.eingabe === 'wort') {
       koerper += (f.label ? '<label class="label" for="antwort">' + esc(f.label) + '</label>' : '') +
         (t.eingabe === 'zahl'

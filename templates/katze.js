@@ -85,7 +85,7 @@
   var MOTIV = {
     'mathematik/grosse-zahlen': 'schild', 'mathematik/runden': 'zielscheibe', 'mathematik/grundrechenarten': 'tafel',
     'mathematik/sachaufgaben': 'buch', 'mathematik/daten-diagramme': 'diagramm', 'mathematik/laengen-massen': 'lineal',
-    'mathematik/zeit': 'uhr', 'mathematik/kommazahlen': 'komma', 'mathematik/roemische-zahlen': 'steintafel', 'mathematik/rechenregeln': 'klammertafel',
+    'mathematik/zeit': 'uhr', 'mathematik/kommazahlen': 'komma', 'mathematik/roemische-zahlen': 'steintafel', 'mathematik/rechenregeln': 'klammertafel', 'mathematik/zahlenstrahl': 'zahlenstrahl',
     'deutsch/tiere-beschreiben': 'steckbrief', 'geschichte/steinzeit': 'faustkeil',
   };
   // Verkleidung der Katze auf den Album-Bildern eines Themas (optional): die „römische Katze“, die Steinzeit-Katze
@@ -118,6 +118,14 @@
     // Tafel mit einem Term samt Klammer (Rechenregeln)
     klammertafel: '<rect x="54" y="132" width="92" height="36" rx="4" fill="#2f5d50" stroke="' + GOLD_DUNKEL + '" stroke-width="3"/>' +
       '<text x="100" y="155.5" text-anchor="middle" font-size="14" font-weight="700" fill="#f6eedf" font-family="system-ui,sans-serif">(3 + 4) · 5</text>',
+    // Zahlenstrahl mit Strichen, Pfeilspitze und goldenem Pfeil von oben
+    zahlenstrahl: (function () {
+      var t = '';
+      for (var i = 0; i <= 10; i++) t += '<path d="M' + (56 + i * 8) + ' ' + (i % 5 === 0 ? 150 : 153) + ' v' + (i % 5 === 0 ? 14 : 8) + '" stroke="' + LINIE + '" stroke-width="' + (i % 5 === 0 ? 2.4 : 1.6) + '"/>';
+      return '<rect x="48" y="132" width="104" height="40" rx="5" fill="#f6eedf" stroke="' + GOLD_DUNKEL + '" stroke-width="3"/>' +
+        '<path d="M52 157 H146" stroke="' + LINIE + '" stroke-width="2.4"/><path d="M144 153 L150 157 L144 161 Z" fill="' + LINIE + '"/>' + t +
+        '<path d="M88 137 V149" stroke="' + GOLD_DUNKEL + '" stroke-width="2.6"/><path d="M84 146 L88 152 L92 146 Z" fill="' + GOLD_DUNKEL + '"/>';
+    })(),
     // Steckbrief-Zettel mit Zeilen und Bleistift (Deutsch: Tiere beschreiben)
     steckbrief: '<rect x="58" y="130" width="84" height="40" rx="4" fill="#f6eedf" stroke="' + GOLD_DUNKEL + '" stroke-width="3"/>' +
       '<text x="66" y="143" font-size="9.5" font-weight="700" fill="#5a3e00" font-family="system-ui,sans-serif">STECKBRIEF</text>' +
@@ -262,7 +270,7 @@
     return '<svg class="katze" viewBox="0 0 200 200" aria-hidden="true" focusable="false"><g' + kl + '>' + s.join('') + '</g></svg>';
   }
   var SCHWANZ = 'M140 162 C180 162 184 120 164 106';
-  var BREIT = ['schild', 'tafel', 'buch', 'diagramm', 'steintafel', 'steckbrief', 'klammertafel']; // Pfoten halten diese Requisiten von unten an den Ecken
+  var BREIT = ['schild', 'tafel', 'buch', 'diagramm', 'steintafel', 'steckbrief', 'klammertafel', 'zahlenstrahl']; // Pfoten halten diese Requisiten von unten an den Ecken
   var OHREN = '<path d="M54 72 L49 30 Q50 22 58 26 L88 45 Z"/><path d="M146 72 L151 30 Q150 22 142 26 L112 45 Z"/>';
   // Kuscheldecke mit flauschigem Rand: kleine Bögen entlang einer flachen Kurve
   var DECKE = (function () {
