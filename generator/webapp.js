@@ -10,6 +10,7 @@ const { bundle } = require('./bundle');
 const { baueBlatt, variantenVon } = require('./worksheet');
 const { schliessen } = require('./pdf');
 const { pruefsumme } = require('./belohnung');
+const { baueAstronomie } = require('./astronomie');
 
 const ROOT = path.join(__dirname, '..');
 const DOCS = path.join(ROOT, 'docs');
@@ -28,6 +29,8 @@ const BESTAND = [
   { ordner: 'latein', titel: 'Latein', icon: '🦉', info: 'Vokabeln, Grammatik, Römer', quelle: 'LATINA_App.html', start: true, prefix: '../' },
   { ordner: 'geschichte/lektionen', titel: 'Geschichte – Lektionen 1–5', quelle: 'geschichte-lernapp.html', start: false, prefix: '../../', zurueck: { href: '../', text: '← Geschichte' } },
 ];
+// Zusatzangebot mit eigener Seite und ES-Modulen (generator/astronomie.js), ohne Themenkarten und Arbeitsblätter
+const ASTRONOMIE = { ordner: 'astronomie', titel: 'Astronomie', icon: '🔭', info: 'Zusatzangebot: Tag und Nacht in 3D' };
 
 const SCHRIFTEN = [
   ['Montserrat', 'montserrat', [400, 600, 700]],
@@ -265,7 +268,7 @@ ${updateBanner('../')}</body></html>`;
 }
 
 function startSeite() {
-  const karten = [...FAECHER.map((f) => ({ ...f, href: `${f.ordner}/` })), ...BESTAND.filter((b) => b.start).map((b) => ({ ...b, href: `${b.ordner}/` }))]
+  const karten = [...FAECHER, ...BESTAND.filter((b) => b.start), ASTRONOMIE].map((f) => ({ ...f, href: `${f.ordner}/` }))
     .map((f) => `<a class="thema" href="${f.href}" style="display:block;text-decoration:none;color:inherit"><div class="thema-kopf"><span class="thema-icon" aria-hidden="true">${f.icon}</span><div><h2>${esc(f.titel)}</h2><div class="meta">${esc(f.info)}</div></div></div></a>`)
     .join('\n');
   return `${kopf({ titel: 'LERNWERK – Lernen Klasse 5', prefix: '', beschreibung: 'Üben für Klasse 5: Mathematik, Deutsch, Geschichte, Latein' })}
@@ -402,6 +405,7 @@ async function baueWeb() {
   }
   fs.mkdirSync(path.join(DOCS, 'eltern'), { recursive: true });
   fs.writeFileSync(path.join(DOCS, 'eltern', 'index.html'), elternSeite());
+  baueAstronomie({ docs: DOCS, kopf, updateBanner });
   fs.writeFileSync(path.join(DOCS, 'index.html'), startSeite());
   fs.writeFileSync(path.join(DOCS, '.nojekyll'), '');
   fs.writeFileSync(path.join(DOCS, 'manifest.webmanifest'), JSON.stringify({
@@ -434,4 +438,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { baueWeb };
+module.exports = { baueWeb, kopf, updateBanner, DOCS };

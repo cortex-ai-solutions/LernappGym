@@ -36,7 +36,23 @@ bei Fachinhalten der Auftrag. Nach dem Probelauf mit dem Kind (Etappe 2) werden 
   Jedes Modul braucht ein eigenes Katzen-Motiv in `templates/katze.js` (der Katzen-Test verlangt es).
   Keine Sonnenbrille als Requisit, sie widerspricht dem Sicherheitshinweis.
 
+## Stand und Muster (ab 21.12.2026)
+
+- **Schwerpunkt Modell (Tobias):** zuerst Anschauen und gemeinsam Erklären, Quiz und Arbeitsblätter später.
+  Ein gemeinsames Modell mit Ansichten statt getrennter Module. Reihenfolge: Tag und Nacht (fertig), Jahreszeiten und
+  Äquator, Mond mit Phasen und Erdschatten, später Erdaufgang.
+- **Vorlage:** `module/tag-nacht.js` – Steuerung (Uhrzeit/Datum/Ort, Zeitraffer, „Zeig mir …“), `view/erde.js` (3D),
+  `view/horizont.js` (SVG-Himmel), `view/erde-svg.js` (ohne WebGL), `view/geometrie.js` (Szenen-Geometrie ohne three, testbar).
+- **Szene:** Norden = +y, Sonne fest auf +x, Erde dreht sich um y (`erdDrehung(subsolar)`). Licht im Shader aus der Sonnenrichtung.
+- **Bauen:** `npm run web` (alles, mit Service Worker), schnell `node generator/astronomie.js`,
+  Labor-Einzeldatei `node generator/astronomie.js --einzeln`, hochladen mit
+  `python Labor/labor.py hochladen "Lernapp Gym/astronomie"`. Neue import/export-Formen erst im Umwandler
+  (`paketiere` in `generator/astronomie.js`) ergänzen, sonst bricht der Bau ab.
+- **Tests:** `tests/astronomie-core.test.js` (Sollwerte), `tests/astronomie-web.test.js` (Textur, Drehung, Browser, offline, ohne WebGL, Einzeldatei).
+
 ## Ablauf jedes Moduls (5 bis 8 Minuten)
+
+Gilt für die spätere Fassung mit Quiz. Für jetzt reichen „Ausprobieren“ und „Verstehen“ (als „Zeig mir …“).
 
 1. **Vermuten:** eine Frage, noch ohne Auflösung. Eine falsche Vermutung kostet **keine Herzen**.
 2. **Ausprobieren:** freie Bedienung mit einer kleinen Mission.
