@@ -23,11 +23,16 @@ export async function start(root, optionen = {}) {
     laufend = null;
     flaeche.innerHTML = '<p>Das Modell wird geladen …</p>';
     if (merken && location.hash.slice(1) !== m.id) history.replaceState(null, '', `#${m.id}`);
-    const modul = await m.lade();
-    if (meine !== nummer) return;
-    const gestartet = await modul.start(flaeche, optionen);
-    if (meine !== nummer) { gestartet?.stop(); return; } // inzwischen anderer Reiter gewählt
-    laufend = gestartet;
+    try {
+      const modul = await m.lade();
+      if (meine !== nummer) return;
+      const gestartet = await modul.start(flaeche, optionen);
+      if (meine !== nummer) { gestartet?.stop(); return; } // inzwischen anderer Reiter gewählt
+      laufend = gestartet;
+    } catch (fehler) {
+      console.warn('Modell konnte nicht starten:', fehler);
+      if (meine === nummer) flaeche.innerHTML = '<p>Das Modell konnte nicht geladen werden. Bitte die Seite neu laden.</p>';
+    }
   }
 
   root.querySelectorAll('[data-modell]').forEach((b) => b.addEventListener('click', () => zeige(b.dataset.modell)));

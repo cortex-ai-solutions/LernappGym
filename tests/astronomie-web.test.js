@@ -264,6 +264,24 @@ test('Astronomie im Browser: 3D, Zeig mir, ohne WebGL, offline', { timeout: 1800
     await p2.waitForSelector('#mo-buehne.ohne-3d');
     await p2.waitForFunction(() => document.querySelector('#mo-name').textContent.includes('%'));
     await ohne.close();
+
+    // Langsames Netz wie auf GitHub Pages: Reiter wechseln, während die Bilder noch laden (live gefundener Fehler)
+    const langsam = await browser.newContext({ viewport: { width: 390, height: 844 }, timezoneId: 'Europe/Berlin' });
+    await langsam.route('**/texturen/**', async (r) => { await new Promise((ok) => setTimeout(ok, 700)); await r.continue(); });
+    const p3 = await langsam.newPage();
+    const fehler3 = [];
+    p3.on('pageerror', (e) => fehler3.push(String(e)));
+    await p3.goto(`${basis}astronomie/`);
+    await p3.waitForSelector('#buehne');
+    await p3.click('#reiter-jahreszeiten');
+    await p3.click('#reiter-mond');
+    await p3.click('#reiter-jahreszeiten');
+    await p3.waitForSelector('#js-buehne canvas', { timeout: 30000 });
+    await p3.waitForFunction(() => !document.querySelector('#js-laden'), null, { timeout: 30000 });
+    await p3.waitForTimeout(2500); // die abgebrochenen Modelle laden zu Ende und müssen sich still beenden
+    assert.deepStrictEqual(fehler3, [], 'kein Fehler beim schnellen Reiterwechsel');
+    assert.strictEqual(await p3.$$eval('canvas', (c) => c.length), 1, 'abgebrochene 3D-Flächen sind freigegeben');
+    await langsam.close();
   } finally {
     await browser.close();
     s.close();

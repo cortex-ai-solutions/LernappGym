@@ -1,5 +1,5 @@
 // Offline-Cache für LERNWERK – automatisch erzeugt von generator/webapp.js
-const CACHE = 'lernwerk-0181c68530';
+const CACHE = 'lernwerk-eba60a6234';
 const DATEIEN = [
   "./",
   "astronomie/",

@@ -258,6 +258,14 @@ export async function start(root, { texturen = TEXTUREN } = {}) {
 
   zeigen();
 
+  function stop() {
+    st.spielt = false;
+    cancelAnimationFrame(schleife);
+    cancelAnimationFrame(flug);
+    document.removeEventListener('visibilitychange', verborgen);
+    erde?.entsorgen();
+  }
+
   // 3D-Erde nachladen; ohne WebGL eine einfache Zeichnung
   const buehne = $('buehne');
   try {
@@ -265,23 +273,19 @@ export async function start(root, { texturen = TEXTUREN } = {}) {
     const { erstelleErde } = await import('../view/erde.js');
     erde = await erstelleErde(buehne, { texturen, labels });
   } catch (fehler) {
-    console.warn('3D-Ansicht nicht verfügbar:', fehler);
-    const { erstelleErdeSvg } = await import('../view/erde-svg.js');
-    erde = erstelleErdeSvg(buehne);
-    $('bedienhinweis').textContent = 'Dein Gerät kann die 3D-Ansicht nicht zeigen. Hier ist eine einfache Zeichnung: rechts die Sonne, links die Nachtseite.';
-    $('startansicht').hidden = true;
-    $('folgen').hidden = true;
+    if (buehne.isConnected) {
+      console.warn('3D-Ansicht nicht verfügbar:', fehler);
+      const { erstelleErdeSvg } = await import('../view/erde-svg.js');
+      erde = erstelleErdeSvg(buehne);
+      $('bedienhinweis').textContent = 'Dein Gerät kann die 3D-Ansicht nicht zeigen. Hier ist eine einfache Zeichnung: rechts die Sonne, links die Nachtseite.';
+      $('startansicht').hidden = true;
+      $('folgen').hidden = true;
+    }
   }
+  // Während des Ladens wurde ein anderer Reiter gewählt: aufräumen statt weitermachen
+  if (!buehne.isConnected) { stop(); return { stop() {} }; }
   $('laden').remove();
   zeigen();
 
-  return {
-    stop() {
-      st.spielt = false;
-      cancelAnimationFrame(schleife);
-      cancelAnimationFrame(flug);
-      document.removeEventListener('visibilitychange', verborgen);
-      erde?.entsorgen();
-    },
-  };
+  return { stop };
 }

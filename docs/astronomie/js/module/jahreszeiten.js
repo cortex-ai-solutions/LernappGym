@@ -375,29 +375,34 @@ export async function start(root, { texturen = TEXTUREN } = {}) {
 
   zeigen();
 
+  function stop() {
+    beendet = true;
+    cancelAnimationFrame(schleife);
+    cancelAnimationFrame(flug);
+    document.removeEventListener('visibilitychange', verborgen);
+    bahnAnsicht?.entsorgen();
+  }
+
   // 3D-Bahn nachladen; ohne WebGL eine Zeichnung
+  const buehne = $('buehne');
   try {
     if (!webglDa()) throw new Error('kein WebGL');
     const { erstelleUmlauf } = await import('../view/umlauf.js');
-    bahnAnsicht = await erstelleUmlauf($('buehne'), { texturen, labels, bahnPunkte });
+    bahnAnsicht = await erstelleUmlauf(buehne, { texturen, labels, bahnPunkte });
   } catch (fehler) {
-    console.warn('3D-Ansicht nicht verfügbar:', fehler);
-    const { erstelleUmlaufSvg } = await import('../view/umlauf-svg.js');
-    bahnAnsicht = erstelleUmlaufSvg($('buehne'), { bahnPunkte });
-    $('hinweis').textContent = 'Dein Gerät kann die 3D-Ansicht nicht zeigen. Hier ist eine einfache Zeichnung der Erdbahn: Die gelben Striche sind die Erdachse.';
-    $('nah').hidden = true;
-    $('start').hidden = true;
+    if (buehne.isConnected) {
+      console.warn('3D-Ansicht nicht verfügbar:', fehler);
+      const { erstelleUmlaufSvg } = await import('../view/umlauf-svg.js');
+      bahnAnsicht = erstelleUmlaufSvg(buehne, { bahnPunkte });
+      $('hinweis').textContent = 'Dein Gerät kann die 3D-Ansicht nicht zeigen. Hier ist eine einfache Zeichnung der Erdbahn: Die gelben Striche sind die Erdachse.';
+      $('nah').hidden = true;
+      $('start').hidden = true;
+    }
   }
+  // Während des Ladens wurde ein anderer Reiter gewählt: aufräumen statt weitermachen
+  if (!buehne.isConnected) { stop(); return { stop() {} }; }
   $('laden').remove();
   zeigen();
 
-  return {
-    stop() {
-      beendet = true;
-      cancelAnimationFrame(schleife);
-      cancelAnimationFrame(flug);
-      document.removeEventListener('visibilitychange', verborgen);
-      bahnAnsicht?.entsorgen();
-    },
-  };
+  return { stop };
 }

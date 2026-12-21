@@ -257,37 +257,44 @@ export async function start(root, { texturen = TEXTUREN } = {}) {
   $('ansicht').addEventListener('click', () => ansicht(st.ansicht === 'oben' ? 'seite' : 'oben'));
   $('start').addEventListener('click', () => system?.startansicht());
 
+  function stop() {
+    st.spielt = false;
+    cancelAnimationFrame(schleife);
+    cancelAnimationFrame(flug);
+    document.removeEventListener('visibilitychange', verborgen);
+    system?.entsorgen();
+  }
+  // Während des Ladens wurde ein anderer Reiter gewählt: aufräumen statt weitermachen
+  const buehne = $('buehne');
+  const weg = () => !buehne.isConnected;
+
   // Mondscheibe (Canvas, ohne WebGL) und 3D-System nachladen
   try {
     scheibe = await erstelleMondscheibe($('scheibe'), texturen.mond);
   } catch (fehler) {
     console.warn('Mondkarte nicht geladen:', fehler);
   }
+  if (weg()) { stop(); return { stop() {} }; }
   zeigen();
   try {
     if (!webglDa()) throw new Error('kein WebGL');
     const { erstelleMondsystem } = await import('../view/mondsystem.js');
-    system = await erstelleMondsystem($('buehne'), {
+    system = await erstelleMondsystem(buehne, {
       texturen, labels: { sonne: $('lbl-sonne'), erde: $('lbl-erde'), mond: $('lbl-mond'), schatten: $('lbl-schatten') },
     });
   } catch (fehler) {
-    console.warn('3D-Ansicht nicht verfügbar:', fehler);
-    $('buehne').classList.add('ohne-3d');
-    $('buehne').insertAdjacentHTML('afterbegin', '<p class="buehne-laden">Dein Gerät kann die 3D-Ansicht nicht zeigen. Rechts siehst du den Mond, wie er von der Erde aus aussieht.</p>');
-    $('ansicht').hidden = true;
-    $('start').hidden = true;
+    if (!weg()) {
+      console.warn('3D-Ansicht nicht verfügbar:', fehler);
+      buehne.classList.add('ohne-3d');
+      buehne.insertAdjacentHTML('afterbegin', '<p class="buehne-laden">Dein Gerät kann die 3D-Ansicht nicht zeigen. Rechts siehst du den Mond, wie er von der Erde aus aussieht.</p>');
+      $('ansicht').hidden = true;
+      $('start').hidden = true;
+    }
   }
+  if (weg()) { stop(); return { stop() {} }; }
   $('laden').remove();
   bahnSchluessel = '';
   zeigen();
 
-  return {
-    stop() {
-      st.spielt = false;
-      cancelAnimationFrame(schleife);
-      cancelAnimationFrame(flug);
-      document.removeEventListener('visibilitychange', verborgen);
-      system?.entsorgen();
-    },
-  };
+  return { stop };
 }
