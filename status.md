@@ -35,7 +35,9 @@ monthlyRunningCost: 0
 - [ ] Astronomie: Probelauf mit der Tochter (Labor-Vorschau), Rückmeldung einarbeiten
 - [x] Astronomie Schritt 3: Jahreszeiten und Äquator (Erdbahn in 3D mit fester Achse, Vergleich Suhl ↔ Äquator/Sydney/Nordkap, Lichtbündel, Jahreskurve, „Was wäre, wenn“-Achsneigung), Labor-Vorschau aktualisiert
 - [x] Astronomie Schritt 4: Mond mit Umlauf, Phasen und Erdschatten (von oben/von der Seite, Mondscheibe mit kupferrotem Kernschatten, Mondbahn flach/geneigt, echter Maßstab, Finsternis 31.12.2028), Labor aktualisiert
-- [ ] Astronomie später: Erdaufgang vom Mond, Quiz und Arbeitsblätter, Merge nach main nach Abnahme
+- [x] Astronomie veröffentlicht (21.12.2026, auf Wunsch von Tobias): Tag und Nacht, Jahreszeiten, Mond unter /astronomie/
+- [ ] Astronomie: Probelauf mit der Tochter auswerten
+- [ ] Astronomie später: Erdaufgang vom Mond, Quiz und Arbeitsblätter
 - [ ] Neues Thema Maßstab (Lehrbuch 1.10)
 - [ ] Deutsch: nächstes Thema (Vorgangsbeschreibung, Meinung begründen oder Sachtext) mit den Eltern abstimmen
 - [ ] 1-Seiten-Test + Lösung mit Seitenlängenprüfung
@@ -52,7 +54,7 @@ monthlyRunningCost: 0
 
 ## KPIs
 Technologie: Node.js, YAML-Inhalte, Playwright (PDF), Vanilla-JS-PWA
-Fächer: Mathematik (11 Themen), Deutsch (1 Thema), Geschichte (Steinzeit + Lektionen 1–5), Latein (Bestands-App)
+Fächer: Mathematik (11 Themen), Deutsch (1 Thema), Geschichte (Steinzeit + Lektionen 1–5), Latein (Bestands-App), Astronomie (Zusatzangebot, 3 Modelle in 3D)
 Repo: https://github.com/cortex-ai-solutions/LernappGym
 URL: https://cortex-ai-solutions.github.io/LernappGym/
 Mathe-Themen: 11 (Kl. 5, Lehrplan 2.1.1, 2.1.2, 2.1.3, 2.1.5)

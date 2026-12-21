@@ -188,3 +188,7 @@ Die Eltern haben die erste Mathe-Klassenarbeit (Daten, große Zahlen, Runden, Gr
 - **Ausrichtung des Mondes:** Die Vorderseite (Mitte der Mondkarte, Länge 0) zeigt zur Erde, Norden der Erdbahn oben, ohne Libration. Der zunehmende Halbmond ist rechts hell, wie man ihn bei uns sieht.
 - **Zeiten der Finsternis** im Erklärtext auf die nächste Minute gerundet: Beginn der Totalität 17:15:46 → 17:16, wie im Auftrag und bei timeanddate.de. Sonst schneidet die Uhrzeitanzeige Sekunden ab. Der Sprung „Finsternis 31.12.2028“ landet minutengenau auf dem Höhepunkt (17:52).
 - **Aufgabe:** „Stelle einen Halbmond ein“ ist gelöst, sobald der Mond nach eigenem Schieben zu 46–54 % beleuchtet ist.
+
+## 2026-12-21 – Astronomie veröffentlicht
+
+- Auf Wunsch von Tobias („Bitte veröffentlichen“) ist der Branch `feature/astronomie` per Fast-Forward nach `main` gegangen und gepusht. Damit ist das Fach live unter `/astronomie/` mit den Reitern Tag und Nacht, Jahreszeiten und Mond, dazu eine Karte auf der Startseite. Der Service Worker nimmt die neuen Dateien in den Vorab-Cache, die installierte App bekommt sie über das Update-Banner. Die Labor-Vorschau bleibt als private Kopie bestehen.
