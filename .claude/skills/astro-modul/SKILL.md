@@ -39,7 +39,7 @@ bei Fachinhalten der Auftrag. Nach dem Probelauf mit dem Kind (Etappe 2) werden 
 ## Stand und Muster (ab 21.12.2026)
 
 - **Schwerpunkt Modell (Tobias):** zuerst Anschauen und gemeinsam Erklären, Quiz und Arbeitsblätter später.
-  Ein gemeinsames Modell mit Ansichten statt getrennter Module. Reihenfolge: Tag und Nacht (fertig), Jahreszeiten und
+  Ein gemeinsames Modell mit Ansichten statt getrennter Module. Reihenfolge: Tag und Nacht (fertig), Jahreszeiten (fertig) und
   Äquator, Mond mit Phasen und Erdschatten, später Erdaufgang.
 - **Vorlage:** `module/tag-nacht.js` – Steuerung (Uhrzeit/Datum/Ort, Zeitraffer, „Zeig mir …“), `view/erde.js` (3D),
   `view/horizont.js` (SVG-Himmel), `view/erde-svg.js` (ohne WebGL), `view/geometrie.js` (Szenen-Geometrie ohne three, testbar).
@@ -49,6 +49,12 @@ bei Fachinhalten der Auftrag. Nach dem Probelauf mit dem Kind (Etappe 2) werden 
   `python Labor/labor.py hochladen "Lernapp Gym/astronomie"`. Neue import/export-Formen erst im Umwandler
   (`paketiere` in `generator/astronomie.js`) ergänzen, sonst bricht der Bau ab.
 - **Tests:** `tests/astronomie-core.test.js` (Sollwerte), `tests/astronomie-web.test.js` (Textur, Drehung, Browser, offline, ohne WebGL, Einzeldatei).
+- **Neues Modell einhängen:** Datei `module/<name>.js` mit `start(root, { texturen })`, die `{ stop() }` zurückgibt
+  (Schleifen anhalten, Listener entfernen, 3D entsorgen). In `module/start.js` bei `MODELLE` eintragen. Element-IDs mit
+  eigenem Präfix (z. B. `js-` bei Jahreszeiten). Gemeinsame 3D-Bausteine in `view/erdmaterial.js` (baueErde, sonnenKugel,
+  ladeTexturen, entsorgeSzene, hefteSchild). Lage der Erde auf der Bahn immer über `geometrie.js erdLage`.
+- **Vorlage Jahreszeiten:** `module/jahreszeiten.js`, `view/umlauf.js` (Bahn 3D), `view/umlauf-svg.js`, `view/lichtbuendel.js`,
+  `view/jahreskurve.js` (Farben FARBEN geprüft), `core/bahn.js`, `core/was-waere.js` (nur für verstellte Achse).
 
 ## Ablauf jedes Moduls (5 bis 8 Minuten)
 

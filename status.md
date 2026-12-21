@@ -33,7 +33,7 @@ monthlyRunningCost: 0
 - [x] Astronomie Schritt 1: Rechenkern astronomie/core, alle Sollwerte grün, 3 Werte mit timeanddate.de gegengeprüft
 - [x] Astronomie Schritt 2: Modell „Tag und Nacht“ (Erde 3D + Himmel über Suhl/Äquator/Nordkap/Sydney, Zeitraffer, Zeig mir), Vorschau im Labor (lernwerk-astronomie), Branch feature/astronomie, noch nicht live
 - [ ] Astronomie: Probelauf mit der Tochter (Labor-Vorschau), Rückmeldung einarbeiten
-- [ ] Astronomie Schritt 3: Jahreszeiten und Äquator (Erdbahn, gleich geneigte Achse, Sonnenhöhe, Tageslänge)
+- [x] Astronomie Schritt 3: Jahreszeiten und Äquator (Erdbahn in 3D mit fester Achse, Vergleich Suhl ↔ Äquator/Sydney/Nordkap, Lichtbündel, Jahreskurve, „Was wäre, wenn“-Achsneigung), Labor-Vorschau aktualisiert
 - [ ] Astronomie Schritt 4: Mond mit Umlauf, Phasen und Erdschatten (Finsternis 31.12.2028)
 - [ ] Neues Thema Maßstab (Lehrbuch 1.10)
 - [ ] Deutsch: nächstes Thema (Vorgangsbeschreibung, Meinung begründen oder Sachtext) mit den Eltern abstimmen
@@ -55,7 +55,7 @@ Fächer: Mathematik (11 Themen), Deutsch (1 Thema), Geschichte (Steinzeit + Lekt
 Repo: https://github.com/cortex-ai-solutions/LernappGym
 URL: https://cortex-ai-solutions.github.io/LernappGym/
 Mathe-Themen: 11 (Kl. 5, Lehrplan 2.1.1, 2.1.2, 2.1.3, 2.1.5)
-Tests: 72 (Astronomie: Sollwerte des Rechenkerns, Texturausrichtung, Erddrehung gegen Sonnenstand, Browser/offline/ohne WebGL, Einzeldatei; Zahlenstrahl aus dem Strahl nachgerechnet über 1000 Seeds, Rechenregeln mit eigenem Rechner über 1000 Seeds, Deutsch und Steinzeit je 1000 Seeds und am Handy durchgespielt, Römische Zahlen 1–3 999 und 1000 Seeds je Generator, Klassenarbeit über alle 511 Auswahlen, Notenschlüssel der Schule, Bewerten am PC mit Code, Katzen-Motive und Belohnungscodes, 10 mit je 1000 Zufalls-Seeds, PDF-Test, Mobil-/Offline-Test, Update-Test, Elternbericht über zwei Geräte)
+Tests: 75 (Astronomie: Sollwerte des Rechenkerns, Erdbahn und Was-wäre-wenn gegen die Bibliothek, Texturausrichtung, Erddrehung und Erdlage auf der Bahn gegen den Sonnenstand, Browser mit beiden Modellen/offline/ohne WebGL, Einzeldatei; Zahlenstrahl aus dem Strahl nachgerechnet über 1000 Seeds, Rechenregeln mit eigenem Rechner über 1000 Seeds, Deutsch und Steinzeit je 1000 Seeds und am Handy durchgespielt, Römische Zahlen 1–3 999 und 1000 Seeds je Generator, Klassenarbeit über alle 511 Auswahlen, Notenschlüssel der Schule, Bewerten am PC mit Code, Katzen-Motive und Belohnungscodes, 10 mit je 1000 Zufalls-Seeds, PDF-Test, Mobil-/Offline-Test, Update-Test, Elternbericht über zwei Geräte)
 Mathe-App: https://cortex-ai-solutions.github.io/LernappGym/mathe/
 
 ## Notizen

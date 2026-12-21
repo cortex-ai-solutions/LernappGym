@@ -64,3 +64,50 @@ input[type=range] { width: 100%; height: 48px; accent-color: var(--gold-base); b
 .sicherheit { margin-top: 14px; padding: 12px 14px; border-radius: 12px; background: rgba(184, 64, 64, 0.18); border: 1px solid var(--fehler-hell); font-weight: 600; }
 .quelle { margin-top: 22px; font-size: 13px; color: var(--text-muted); }
 .quelle a { color: var(--text-gold); }
+
+/* Reiter für die Modelle */
+.reiter { display: flex; gap: 8px; margin: 0 0 16px; overflow-x: auto; }
+.reiter button { flex: 1 0 auto; min-height: 48px; padding: 0 16px; border-radius: 12px; border: 1px solid var(--border-strong); background: transparent; color: var(--text); font: 700 15px 'Montserrat', 'Inter', sans-serif; white-space: nowrap; }
+.reiter button[aria-selected="true"] { background: var(--gradient-gold); color: #000; border-color: transparent; }
+
+/* Jahreszeiten */
+.buehne-knopf.links { right: auto; left: 8px; }
+.buehne-knopf[aria-pressed="true"] { border-color: var(--gold-light); }
+.lbl-klein { font-size: 12px; padding: 2px 7px; }
+.bahn-info { margin-top: 8px; font-weight: 600; }
+.vergleich-spalten { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.vergleich-spalte { min-width: 0; }
+.vergleich-spalte h3 { font-size: 16px; color: var(--text); margin-bottom: 6px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
+.vergleich-spalte .jz { font: 500 13px 'Inter', sans-serif; color: var(--text-gold); }
+.farbmarke { display: inline-block; width: 12px; height: 12px; border-radius: 3px; flex-shrink: 0; }
+.mini-werte { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 8px 0; }
+.mini-werte > div { padding: 6px 8px; border-radius: 10px; background: rgba(0, 0, 0, 0.2); border: 1px solid var(--border); min-width: 0; }
+.mini-werte dt { font-size: 12px; color: var(--text-muted); }
+.mini-werte dd { margin: 0; font-weight: 700; font-size: 15px; }
+.licht { display: block; width: 100%; height: auto; border-radius: 10px; }
+.licht-satz { font-size: 14px; margin-top: 4px; min-height: 2.6em; }
+.orte-klein { margin: 12px 0 0; grid-template-columns: repeat(3, 1fr); }
+.was-waere { margin-top: 14px; padding: 12px 14px; border-radius: 12px; background: rgba(110, 80, 200, 0.22); border: 1px solid #a48cf0; font-weight: 600; }
+.was-waere[hidden] { display: none; }
+@media (max-width: 420px) { .vergleich-spalte h3 { font-size: 15px; } .mini-werte { grid-template-columns: 1fr; } }
+
+/* Jahreskurve */
+.kurve-kopf { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+.kurve-kopf h3 { font-size: 17px; color: var(--gold-light); }
+.umschalter { display: inline-flex; border: 1px solid var(--border-strong); border-radius: 12px; overflow: hidden; }
+.umschalter button { min-height: 44px; padding: 0 12px; border: 0; background: transparent; color: var(--text); font: 600 14px 'Inter', sans-serif; }
+.umschalter button[aria-pressed="true"] { background: rgba(200, 168, 76, 0.25); color: var(--gold-light); }
+.legende { display: flex; gap: 14px; font-size: 14px; margin-bottom: 4px; }
+.legende span { display: inline-flex; align-items: center; gap: 6px; }
+.kurve-flaeche { position: relative; }
+.jahreskurve { display: block; width: 100%; height: auto; touch-action: pan-y; }
+.tooltip { position: absolute; top: 0; z-index: 2; pointer-events: none; padding: 6px 10px; border-radius: 10px; background: #001820; border: 1px solid var(--border-strong); font-size: 13px; line-height: 1.4; white-space: nowrap; }
+.tooltip[hidden] { display: none; }
+.tt-zeile { display: flex; align-items: center; gap: 6px; }
+.tt-zeile i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; }
+.tabelle { margin-top: 10px; }
+.tabelle summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 600; }
+.tabelle table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.tabelle th, .tabelle td { text-align: left; padding: 4px 6px; border-bottom: 1px solid var(--border); }
+@media (max-width: 600px) { .lbl .lang { display: none; } }
+@media (min-width: 700px) { .kurve-flaeche { max-width: 640px; margin: 0 auto; } }

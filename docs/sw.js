@@ -1,5 +1,5 @@
 // Offline-Cache für LERNWERK – automatisch erzeugt von generator/webapp.js
-const CACHE = 'lernwerk-cbd2fca852';
+const CACHE = 'lernwerk-bc380eb5b6';
 const DATEIEN = [
   "./",
   "astronomie/",
@@ -11,16 +11,26 @@ const DATEIEN = [
   "mathe/",
   "astronomie/index.html",
   "astronomie/js/core/achse.js",
+  "astronomie/js/core/bahn.js",
   "astronomie/js/core/index.js",
   "astronomie/js/core/mond.js",
   "astronomie/js/core/orte.js",
   "astronomie/js/core/sonne.js",
+  "astronomie/js/core/was-waere.js",
   "astronomie/js/core/zeit.js",
+  "astronomie/js/module/jahreszeiten.js",
+  "astronomie/js/module/start.js",
   "astronomie/js/module/tag-nacht.js",
+  "astronomie/js/module/texturen.js",
   "astronomie/js/view/erde-svg.js",
   "astronomie/js/view/erde.js",
+  "astronomie/js/view/erdmaterial.js",
   "astronomie/js/view/geometrie.js",
   "astronomie/js/view/horizont.js",
+  "astronomie/js/view/jahreskurve.js",
+  "astronomie/js/view/lichtbuendel.js",
+  "astronomie/js/view/umlauf-svg.js",
+  "astronomie/js/view/umlauf.js",
   "astronomie/texturen/2k_earth_daymap.jpg",
   "astronomie/texturen/2k_earth_nightmap.jpg",
   "astronomie/texturen/2k_stars_milky_way.jpg",

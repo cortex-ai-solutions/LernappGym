@@ -5,14 +5,10 @@ import {
   subsolar, sonnenstand, tagesdaten, sonnenbahn,
 } from '../core/index.js';
 import { erstelleHorizont, richtungsWort } from '../view/horizont.js';
+import { TEXTUREN, webglDa, wenigerBewegung } from './texturen.js';
 
-const TEXTUREN = {
-  tag: 'texturen/2k_earth_daymap.jpg', nacht: 'texturen/2k_earth_nightmap.jpg',
-  sterne: 'texturen/2k_stars_milky_way.jpg', sonne: 'texturen/2k_sun.jpg',
-};
 const ZEITRAFFER = 60; // Minuten je Sekunde: ein Tag in 24 Sekunden
 const SONNE_SICHTBAR = -0.27; // Höhe der Sonnenmitte (mit Brechung), wenn der obere Rand den Horizont berührt
-const wenigerBewegung = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const ZEIG_MIR = [
   { id: 'aufgang', text: '🌅 Aufgang', satz: (o) => `${o.name} dreht sich gerade aus der Nacht ins Licht. Für die Menschen dort geht die Sonne auf – im Osten.` },
@@ -83,11 +79,8 @@ const tagImJahr = (j, m, t) => Math.round((Date.UTC(j, m - 1, t) - Date.UTC(j, 0
 const kalender = (j, tag) => { const d = new Date(Date.UTC(j, 0, tag)); return { jahr: j, monat: d.getUTCMonth() + 1, tag: d.getUTCDate() }; };
 const istSchaltjahr = (j) => (j % 4 === 0 && j % 100 !== 0) || j % 400 === 0;
 
-function webglDa() {
-  try { return !!document.createElement('canvas').getContext('webgl2'); } catch (e) { return false; }
-}
-
-// texturen: andere Adressen für die Bilder, z. B. Data-URIs in der Einzeldatei (generator/astronomie.js)
+// texturen: andere Adressen für die Bilder, z. B. Data-URIs in der Einzeldatei (generator/astronomie.js).
+// Gibt { stop } zurück: beim Wechsel zu einem anderen Modul alles anhalten und den Speicher freigeben.
 export async function start(root, { texturen = TEXTUREN } = {}) {
   root.innerHTML = HTML;
   const $ = (id) => root.querySelector(`#${id}`);
@@ -196,7 +189,8 @@ export async function start(root, { texturen = TEXTUREN } = {}) {
     if (an) schleife = requestAnimationFrame(raffer);
     else if (lief) { st.minuten = Math.round(st.minuten / 5) * 5 % 1440; zeigen(); }
   }
-  document.addEventListener('visibilitychange', () => { if (document.hidden && st.spielt) abspielen(false); });
+  const verborgen = () => { if (document.hidden && st.spielt) abspielen(false); };
+  document.addEventListener('visibilitychange', verborgen);
 
   // Zeig mir: Uhrzeit vorwärts dorthin drehen (bei „Weniger Bewegung“ springen)
   let flug = 0;
@@ -280,5 +274,14 @@ export async function start(root, { texturen = TEXTUREN } = {}) {
   }
   $('laden').remove();
   zeigen();
-  window.addEventListener('pagehide', () => erde?.entsorgen(), { once: true });
+
+  return {
+    stop() {
+      st.spielt = false;
+      cancelAnimationFrame(schleife);
+      cancelAnimationFrame(flug);
+      document.removeEventListener('visibilitychange', verborgen);
+      erde?.entsorgen();
+    },
+  };
 }

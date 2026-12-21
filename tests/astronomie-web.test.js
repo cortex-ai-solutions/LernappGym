@@ -64,6 +64,36 @@ test('Einzeldatei: alle Module umgewandelt, Texturen eingebettet, nichts von au�
   assert.ok(html.length < 8e6, `zu groß: ${Math.round(html.length / 1e6)} MB`);
 });
 
+test('Erdbahn-Ansicht: Achse fest, Licht auf Suhl passt zum Sonnenstand aus core/', async () => {
+  const K = await modul('core/index.js');
+  const G = await modul('view/geometrie.js');
+  const achseVon = (d) => G.zuThree(K.achsrichtung(d));
+  const anfang = achseVon(new Date(Date.UTC(2027, 0, 1)));
+  for (let i = 0; i < 36; i++) {
+    const zeit = new Date(Date.UTC(2027, 0, 1) + i * 10.1 * 864e5 + i * 53 * 60000);
+    const e = G.zuThree(K.erdeAufBahn(zeit));
+    const sonne = { x: -e.x / K.erdeAufBahn(zeit).ae, y: -e.y / K.erdeAufBahn(zeit).ae, z: -e.z / K.erdeAufBahn(zeit).ae };
+    const achse = achseVon(zeit);
+    assert.ok(G.skalar(achse, anfang) > Math.cos(0.1 * Math.PI / 180), 'Achse zeigt in dieselbe Richtung');
+    const { matrix, zenitBreite } = G.erdLage(achse, sonne, K.subsolar(zeit).lon);
+    assert.ok(Math.abs(zenitBreite - K.subsolar(zeit).lat) < 0.02, 'Zenitbreite aus Bahn und Achse');
+    const nordpol = G.dreheMit(matrix, { x: 0, y: 1, z: 0 });
+    assert.ok(G.skalar(nordpol, achse) > 0.99999, 'Erdkörper liegt auf der Achse');
+    for (const id of ['suhl', 'aequator', 'sydney']) {
+      const o = K.ort(id);
+      const licht = G.skalar(G.dreheMit(matrix, G.erdfest(o.lat, o.lon)), sonne);
+      const hoehe = K.sonnenstand(zeit, o, false).hoehe;
+      assert.ok(Math.abs(licht - Math.sin(hoehe * Math.PI / 180)) < 0.01, `${id} ${zeit.toISOString()}: Licht ${licht.toFixed(3)}, Sonne ${hoehe.toFixed(1)}°`);
+    }
+  }
+  // Was wäre, wenn: Neigung wie verlangt, Kipprichtung bleibt
+  const echt = achseVon(new Date(Date.UTC(2027, 5, 21)));
+  for (const n of [0, 10, 45]) {
+    const a = G.geneigteAchse(echt, n);
+    assert.ok(Math.abs(Math.acos(a.y) * 180 / Math.PI - n) < 1e-9);
+  }
+});
+
 const TYPEN = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.webmanifest': 'application/manifest+json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.pdf': 'application/pdf', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8' };
 function server() {
   return new Promise((resolve) => {
@@ -121,6 +151,34 @@ test('Astronomie im Browser: 3D, Zeig mir, ohne WebGL, offline', { timeout: 1800
     // Seite bleibt trotz 3D-Fläche scrollbar
     assert.ok(await page.evaluate(() => document.documentElement.scrollHeight > window.innerHeight));
 
+    // Reiter Jahreszeiten: Bahn in 3D, Vergleich Suhl ↔ Äquator, Zeig mir, Aufgabe
+    await page.click('#reiter-jahreszeiten');
+    await page.waitForSelector('#js-buehne canvas', { timeout: 30000 });
+    assert.strictEqual(await page.$$eval('canvas', (c) => c.length), 1, 'nur eine 3D-Fläche gleichzeitig');
+    assert.strictEqual(new URL(page.url()).hash, '#jahreszeiten');
+    await page.click('[data-zeig="sommer"]');
+    assert.strictEqual(await page.textContent('#js-datum-text'), '21. Juni');
+    assert.match(await page.textContent('#js-a-hoehe'), /^6[23]° hoch$/);
+    assert.match(await page.textContent('#js-a-jz'), /Sommer/);
+    assert.match(await page.textContent('#js-b-laenge'), /^12 h/);
+    assert.match(await page.textContent('#js-erklaerung'), /Nordhalbkugel ist zur Sonne hin geneigt/);
+    await page.click('[data-zeig="sonnennah"]');
+    assert.match(await page.textContent('#js-erklaerung'), /3\. Januar.*Trotzdem ist bei uns Winter/);
+    await page.click('[data-zeig="sueden"]');
+    assert.strictEqual(await page.textContent('#js-b-name'), 'Sydney');
+    assert.match(await page.textContent('#js-b-jz'), /Sommer/);
+    assert.match(await page.textContent('#js-a-jz'), /Winter/);
+    await page.waitForFunction(() => (document.querySelector('#js-kurve path')?.getAttribute('d') || '').length > 100, null, { timeout: 30000 });
+    await page.$eval('#js-neigung', (e) => { e.value = 0; e.dispatchEvent(new Event('input')); });
+    assert.match(await page.textContent('#js-aufgabe'), /Geschafft/);
+    assert.ok(await page.isVisible('#js-was-waere'));
+    assert.match(await page.textContent('#js-a-laenge'), /^12 h/);
+    await page.click('#js-echt');
+    assert.match(await page.textContent('#js-neigung-text'), /23,4° \(echt\)/);
+    await page.click('#reiter-tag-nacht');
+    await page.waitForSelector('#buehne canvas', { timeout: 30000 });
+    assert.strictEqual(await page.$$eval('canvas', (c) => c.length), 1, 'Jahreszeiten-Fläche wieder freigegeben');
+
     // offline: nach dem ersten Besuch aus dem Service Worker
     await page.evaluate(() => navigator.serviceWorker.ready);
     await page.reload();
@@ -142,6 +200,9 @@ test('Astronomie im Browser: 3D, Zeig mir, ohne WebGL, offline', { timeout: 1800
     await p2.goto(`${basis}astronomie/`);
     await p2.waitForSelector('#buehne svg.erde-svg');
     assert.match(await p2.textContent('#bedienhinweis'), /einfache Zeichnung/);
+    await p2.click('#reiter-jahreszeiten');
+    await p2.waitForSelector('#js-buehne svg.erde-svg');
+    assert.match(await p2.textContent('#js-hinweis'), /einfache Zeichnung der Erdbahn/);
     await ohne.close();
   } finally {
     await browser.close();

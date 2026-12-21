@@ -107,6 +107,53 @@ test('Zeit: deutsche Zeit, Sommerzeit-Umstellung, Anzeige', async () => {
   assert.strictEqual(K.dauerText(7.97), '7 h 58 min');
 });
 
+test('Erdbahn: Jahreszeitenpunkte, Sonnennähe im Januar, Abstand', async () => {
+  const K = await laden();
+  const p = K.jahrespunkte(2027);
+  assert.strictEqual(K.datumText(p.fruehling), '20. März');
+  assert.strictEqual(K.datumText(p.sommer), '21. Juni');
+  assert.strictEqual(K.datumText(p.herbst), '23. September');
+  assert.strictEqual(K.datumText(p.winter), '22. Dezember');
+  assert.strictEqual(K.datumText(p.sonnennah.zeit), '3. Januar');
+  assert.strictEqual(K.wanduhr(p.sonnenfern.zeit).monat, 7);
+  fast(p.sonnennah.abstandKm / 1e6, 147.1, 0.1, 'Abstand Sonnennähe (Mio km)');
+  fast(p.sonnenfern.abstandKm / 1e6, 152.1, 0.1, 'Abstand Sonnenferne (Mio km)');
+  // Winter in Suhl, obwohl die Erde der Sonne am nächsten ist
+  assert.ok(K.tagesdaten(2027, 1, 3, K.ort('suhl')).mittag.hoehe < 20);
+  // Sonnenrichtung von der Erde aus und Achse: Winkel = Deklination der Sonne (Zenitpunkt)
+  for (const d of [p.fruehling, p.sommer, p.winter, new Date(Date.UTC(2027, 4, 7, 9))]) {
+    const e = K.erdeAufBahn(d), a = K.achsrichtung(d);
+    const sinDekl = -(e.x * a.x + e.y * a.y + e.z * a.z) / e.ae;
+    fast(Math.asin(sinDekl) * 180 / Math.PI, K.subsolar(d).lat, 0.02, `Achse und Bahn passen zusammen (${d.toISOString()})`);
+  }
+});
+
+test('Was wäre, wenn: bei echter Neigung wie die Bibliothek, ohne Neigung keine Jahreszeiten', async () => {
+  const K = await laden();
+  for (const [j, m, t] of [[2027, 3, 20], [2027, 6, 21], [2027, 12, 22], [2027, 9, 1]]) {
+    const mittag = K.tagesdaten(j, m, t, K.ort('suhl')).mittag.zeit;
+    const dekl = K.deklination(K.sonnenLaenge(mittag), K.achsrichtung(mittag).neigung);
+    for (const id of ['suhl', 'aequator', 'sydney']) {
+      const o = K.ort(id);
+      const echt = K.tagesdaten(j, m, t, o, o.zeitzone);
+      const g = K.tagGeometrisch(o.lat, dekl);
+      fast(g.tageslaenge, echt.tageslaenge, 0.12, `Tageslänge ${id} ${t}.${m}.`);
+      fast(g.mittagHoehe, echt.mittag.hoehe, 0.5, `Mittagshöhe ${id} ${t}.${m}.`);
+    }
+  }
+  for (let laenge = 0; laenge < 360; laenge += 15) {
+    const g = K.tagGeometrisch(K.ort('suhl').lat, K.deklination(laenge, 0));
+    fast(g.tageslaenge, 12.1, 0.1, 'ohne Neigung: Tag immer rund 12 h');
+    fast(g.mittagHoehe, 90 - 50.61, 0.01, 'ohne Neigung: Mittagssonne immer gleich hoch');
+  }
+  // Tagbogen: Mittag im Süden, höchster Punkt = Mittagshöhe
+  const bahn = K.bahnGeometrisch(50.61, 23.44);
+  const hoechster = bahn.reduce((a, b) => (b.hoehe > a.hoehe ? b : a));
+  fast(hoechster.azimut, 180, 0.5, 'Mittagssonne im Süden');
+  fast(hoechster.hoehe, 90 - 50.61 + 23.44, 0.01, 'Mittagshöhe im Tagbogen');
+  fast(K.lichtflaeche(30), 2, 1e-9, 'Lichtbündel bei 30°');
+});
+
 test('core importiert weder three.js noch view/', () => {
   const fs = require('fs');
   const ordner = path.join(__dirname, '..', 'astronomie', 'core');

@@ -1,5 +1,5 @@
 // Der Himmel über einem Ort als SVG-Panorama (ohne three.js): Horizont rundum, Tagbogen der Sonne, Sonne jetzt.
-// Nordhalbkugel: Süden in der Mitte (dort steht die Mittagssonne), Südhalbkugel: Norden in der Mitte.
+// In der Mitte liegt die Himmelsrichtung der Mittagssonne (bei uns Süden, auf der Südhalbkugel Norden).
 const NS = 'http://www.w3.org/2000/svg';
 const B = 360, H = 190, HORIZONT = 140, OBEN = 14;
 const RICHTUNGEN = [[0, 'N', 'Norden'], [90, 'O', 'Osten'], [180, 'S', 'Süden'], [270, 'W', 'Westen']];
@@ -70,7 +70,9 @@ export function erstelleHorizont(svg) {
   return {
     // daten: { stand: {hoehe, azimut}, bahn: [{hoehe, azimut}], lat }
     zeige({ stand, bahn: punkte, lat }) {
-      mitte = lat >= 0 ? 180 : 0;
+      // Mitte dort, wo die Mittagssonne steht (am Äquator im Juni z. B. im Norden), sonst nach der Halbkugel
+      const hoechster = punkte.reduce((a, p) => (p.hoehe > a.hoehe ? p : a), { hoehe: -90 });
+      mitte = hoechster.hoehe > -6 ? (hoechster.azimut > 90 && hoechster.azimut < 270 ? 180 : 0) : (lat >= 0 ? 180 : 0);
       const [oben, unten] = himmel(stand.hoehe);
       verlauf.children[0].setAttribute('stop-color', rgb(oben));
       verlauf.children[1].setAttribute('stop-color', rgb(unten));

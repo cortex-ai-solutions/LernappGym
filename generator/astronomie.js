@@ -43,12 +43,12 @@ function baueAstronomie({ docs, kopf, updateBanner }) {
   }).join('\n\n'));
   for (const t of TEXTUREN) kopiere(path.join(QUELLE, 'texturen', t), path.join(ziel, 'texturen', t));
 
-  const html = `${kopf({ titel: 'Astronomie – LERNWERK', prefix: '../', beschreibung: 'Tag und Nacht in 3D: Erde, Sonne und der Himmel über Suhl' })
+  const html = `${kopf({ titel: 'Astronomie – LERNWERK', prefix: '../', beschreibung: 'Tag und Nacht und die Jahreszeiten in 3D: Erde, Sonne und der Himmel über Suhl' })
     .replace('</head>', `<style>${fs.readFileSync(path.join(QUELLE, 'astro.css'), 'utf8')}</style>
 <script type="importmap">${JSON.stringify(IMPORT_MAP)}</script></head>`)}
 <body><div class="wrap astro">
 <header class="kopf"><a class="zurueck" href="../" aria-label="Zurück zur Fächerwahl">←</a><h1 class="gold">Astronomie</h1><span class="chip">Zusatzangebot</span></header>
-<main id="tag-nacht"><p>Das Modell wird geladen …</p></main>
+<main id="astronomie"><p>Das Modell wird geladen …</p></main>
 <noscript><p>Bitte JavaScript aktivieren.</p></noscript>
 <footer class="quelle">
 <p>Zusatzangebot zum Entdecken – nicht Teil des Lehrplans Klasse 5.</p>
@@ -56,10 +56,10 @@ function baueAstronomie({ docs, kopf, updateBanner }) {
 Berechnung: astronomy-engine ${version('astronomy-engine')} (Don Cross, MIT). 3D: three.js ${version('three')} (MIT). <a href="vendor/LIZENZEN.txt">Lizenzen</a></p>
 </footer></div>
 <script type="module">
-import { start } from './js/module/tag-nacht.js';
-start(document.getElementById('tag-nacht'));
+import { start } from './js/module/start.js';
+start(document.getElementById('astronomie'));
 </script>
-<script nomodule>document.getElementById('tag-nacht').innerHTML = '<p>Dieser Browser ist zu alt für das Modell. Bitte Chrome aktualisieren.</p>';</script>
+<script nomodule>document.getElementById('astronomie').innerHTML = '<p>Dieser Browser ist zu alt für das Modell. Bitte Chrome aktualisieren.</p>';</script>
 ${updateBanner('../')}</body></html>`;
   fs.writeFileSync(path.join(ziel, 'index.html'), html);
 }
@@ -126,22 +126,22 @@ function einzeldatei({ kopf }) {
     sonne: dataUri(path.join(QUELLE, 'texturen', '2k_sun.jpg'), 'image/jpeg'),
   };
   const lizenzen = ['three', 'astronomy-engine'].map((p) => `${p} ${version(p)}`).join(', ');
-  const k = kopf({ titel: 'Astronomie – LERNWERK (Vorschau)', prefix: '../', beschreibung: 'Tag und Nacht in 3D' })
+  const k = kopf({ titel: 'Astronomie – LERNWERK (Vorschau)', prefix: '../', beschreibung: 'Tag und Nacht und die Jahreszeiten in 3D' })
     .replace(/url\(\.\.\/fonts\/([\w-]+\.woff2)\)/g, (_, f) => `url(${dataUri(path.join(ROOT, 'templates', 'fonts', f), 'font/woff2')})`)
     .replace(/<link rel="(manifest|icon|apple-touch-icon)"[^>]*>/g, '')
     .replace('</head>', `<style>${fs.readFileSync(path.join(QUELLE, 'astro.css'), 'utf8')}</style></head>`);
   // JSON in <script> einbetten: </script> darf nicht vorkommen
-  const skript = paketiere(path.join(QUELLE, 'module', 'tag-nacht.js')).replace(/<\/(script)/gi, '<\\/$1');
+  const skript = paketiere(path.join(QUELLE, 'module', 'start.js')).replace(/<\/(script)/gi, '<\\/$1');
   return `${k}
 <body><div class="wrap astro">
 <header class="kopf"><h1 class="gold">Astronomie</h1><span class="chip">Vorschau</span></header>
-<main id="tag-nacht"><p>Das Modell wird geladen …</p></main>
+<main id="astronomie"><p>Das Modell wird geladen …</p></main>
 <footer class="quelle">
 <p>Zusatzangebot zum Entdecken – nicht Teil des Lehrplans Klasse 5.</p>
 <p>Texturen: Solar System Scope, Lizenz CC BY 4.0. Berechnung und 3D: ${lizenzen} (MIT).</p>
 </footer></div>
 <script>${skript}</script>
-<script>ASTRONOMIE.start(document.getElementById('tag-nacht'), { texturen: ${JSON.stringify(texturen)} });</script>
+<script>ASTRONOMIE.start(document.getElementById('astronomie'), { texturen: ${JSON.stringify(texturen)} });</script>
 </body></html>`;
 }
 

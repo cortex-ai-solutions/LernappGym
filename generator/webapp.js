@@ -30,7 +30,7 @@ const BESTAND = [
   { ordner: 'geschichte/lektionen', titel: 'Geschichte – Lektionen 1–5', quelle: 'geschichte-lernapp.html', start: false, prefix: '../../', zurueck: { href: '../', text: '← Geschichte' } },
 ];
 // Zusatzangebot mit eigener Seite und ES-Modulen (generator/astronomie.js), ohne Themenkarten und Arbeitsblätter
-const ASTRONOMIE = { ordner: 'astronomie', titel: 'Astronomie', icon: '🔭', info: 'Zusatzangebot: Tag und Nacht in 3D' };
+const ASTRONOMIE = { ordner: 'astronomie', titel: 'Astronomie', icon: '🔭', info: 'Zusatzangebot: Tag und Nacht, Jahreszeiten in 3D' };
 
 const SCHRIFTEN = [
   ['Montserrat', 'montserrat', [400, 600, 700]],
