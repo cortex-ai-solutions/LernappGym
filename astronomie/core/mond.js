@@ -57,6 +57,62 @@ export function vollmonde(von, bis) {
   return liste;
 }
 
+// ── Für das Mond-Modell: Lage in der Ebene der Erdbahn (Ekliptik J2000, wie bahn.js), Phase, Schatten ──
+const ecl = (v) => A.RotateVector(A.Rotation_EQJ_ECL(), v);
+
+// Mond und Sonne von der Erde aus: Mond in km, Sonne als Einheitsvektor und in km (Ekliptik J2000)
+export function mondLage(date) {
+  const t = A.MakeTime(date);
+  const m = ecl(A.GeoMoon(t)), s = ecl(A.GeoVector('Sun', t, true));
+  const k = A.KM_PER_AU, ls = Math.hypot(s.x, s.y, s.z);
+  const mondKm = { x: m.x * k, y: m.y * k, z: m.z * k };
+  return {
+    mondKm, abstandKm: Math.hypot(mondKm.x, mondKm.y, mondKm.z),
+    sonne: { x: s.x / ls, y: s.y / ls, z: s.z / ls }, sonneKm: { x: s.x * k, y: s.y * k, z: s.z * k },
+  };
+}
+
+// Mond flach in die Erdbahnebene gelegt (Schalter „Mondbahn flach“ – was wäre, wenn sie nicht geneigt wäre)
+export function flach(mondKm) {
+  const r = Math.hypot(mondKm.x, mondKm.y, mondKm.z), w = Math.hypot(mondKm.x, mondKm.y);
+  return { x: (mondKm.x / w) * r, y: (mondKm.y / w) * r, z: 0 };
+}
+
+// Erdschatten für beliebige Lagen von Mond und Sonne (km, Ekliptik). Dieselben Formeln wie erdschattenAmMond,
+// zusätzlich die Richtungen für die Darstellung: achse (von der Sonne weg) und senkrecht (Mondmitte ⟂ Schattenachse, km).
+export function schattenGeometrie(mondKm, sonneKm) {
+  const RE = ERDRADIUS * 1.01;
+  const L = Math.hypot(sonneKm.x, sonneKm.y, sonneKm.z);
+  const achse = { x: -sonneKm.x / L, y: -sonneKm.y / L, z: -sonneKm.z / L };
+  const along = mondKm.x * achse.x + mondKm.y * achse.y + mondKm.z * achse.z;
+  const senkrecht = { x: mondKm.x - achse.x * along, y: mondKm.y - achse.y * along, z: mondKm.z - achse.z * along };
+  const offset = Math.hypot(senkrecht.x, senkrecht.y, senkrecht.z);
+  const kern = RE - along * (SONNENRADIUS - ERDRADIUS) / L;
+  const halb = RE + along * (SONNENRADIUS + ERDRADIUS) / L;
+  let art = 'keine';
+  if (along > 0) {
+    if (offset + MONDRADIUS < kern) art = 'total';
+    else if (offset - MONDRADIUS < kern) art = 'teilweise';
+    else if (offset - MONDRADIUS < halb) art = 'halbschatten';
+  }
+  return { along, offset, kern, halb, art, achse, senkrecht, mondradius: MONDRADIUS };
+}
+
+const PHASEN = [
+  [10, 'Neumond'], [80, 'zunehmende Sichel'], [100, 'zunehmender Halbmond'], [170, 'zunehmender Mond'],
+  [190, 'Vollmond'], [260, 'abnehmender Mond'], [280, 'abnehmender Halbmond'], [350, 'abnehmende Sichel'], [361, 'Neumond'],
+];
+// Phase: winkel = Abstand Mond–Sonne am Himmel (0 Neumond, 90 erstes Viertel, 180 Vollmond), beleuchtet 0…1
+export function mondPhase(date) {
+  const winkel = A.MoonPhase(date);
+  return { winkel, beleuchtet: A.Illumination('Moon', date).phase_fraction, name: PHASEN.find(([g]) => winkel < g)[1] };
+}
+
+// Nächster Zeitpunkt mit diesem Phasenwinkel (0, 90, 180, 270) ab einem Datum
+export function naechstePhase(ab, winkel) {
+  return A.SearchMoonPhase(winkel, ab, 40).date;
+}
+
 // Wo steht die Erde am Mondhimmel? elat/elon in Grad (Libration)
 export function libration(date) {
   const l = A.Libration(date);

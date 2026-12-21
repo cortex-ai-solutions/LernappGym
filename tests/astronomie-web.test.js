@@ -94,6 +94,39 @@ test('Erdbahn-Ansicht: Achse fest, Licht auf Suhl passt zum Sonnenstand aus core
   }
 });
 
+test('Mond-Szene: „Gut sichtbar“ und „Echter Maßstab“ ergeben dieselbe Finsternis', async () => {
+  const K = await modul('core/index.js');
+  const G = await modul('view/geometrie.js');
+  const faelle = [K.naechsteMondfinsternis(K.ortszeit(2028, 12, 1)), K.naechsteMondfinsternis(K.ortszeit(2027, 12, 1))]
+    .flatMap((f) => [f.hoehepunkt, f.teilweise ? f.teilweise.von : f.hoehepunkt, new Date(f.hoehepunkt.getTime() + 2 * 36e5)]);
+  for (const d of [...faelle, ...K.vollmonde(K.ortszeit(2027, 1, 1), K.ortszeit(2028, 1, 1))]) {
+    const l = K.mondLage(d);
+    const sg = K.schattenGeometrie(l.mondKm, l.sonneKm);
+    const verhaeltnis = (gut) => {
+      const { pos } = G.mondInSzene(l.mondKm, sg.achse, gut);
+      const a = G.zuThree(sg.achse);
+      const entlang = G.skalar(pos, a);
+      const quer = Math.hypot(pos.x - a.x * entlang, pos.y - a.y * entlang, pos.z - a.z * entlang);
+      return quer / (sg.kern / G.ERD_KM); // Abstand zur Achse in Kernschatten-Radien, wie die Szene ihn zeigt
+    };
+    const gut = verhaeltnis(true), echt = verhaeltnis(false);
+    const sollKern = sg.offset / sg.kern;
+    if (sg.offset < 14000) {
+      assert.ok(Math.abs(gut - sollKern) < 1e-6 && Math.abs(echt - sollKern) < 1e-6, `${d.toISOString()}: gut ${gut}, echt ${echt}, soll ${sollKern}`);
+    } else {
+      assert.ok(gut > 1 + K.MONDRADIUS / sg.kern && echt > 1 + K.MONDRADIUS / sg.kern, 'weit weg bleibt weit weg');
+    }
+  }
+  // Mondfläche: Punkt auf der Achse gegenüber hat denselben Abstand wie die Mitte minus Mondradius
+  const l = K.mondLage(K.naechsteMondfinsternis(K.ortszeit(2028, 12, 1)).hoehepunkt);
+  const sg = K.schattenGeometrie(l.mondKm, l.sonneKm);
+  const s = G.zuThree(sg.senkrecht), a = G.zuThree(sg.achse);
+  const mitte = G.abstandZurAchse(s, a, a, K.MONDRADIUS);
+  assert.ok(Math.abs(mitte - sg.offset) < 1e-6, 'Punkt mitten auf der Scheibe = Abstand der Mondmitte');
+  const nachAussen = { x: s.x / sg.offset, y: s.y / sg.offset, z: s.z / sg.offset };
+  assert.ok(Math.abs(G.abstandZurAchse(s, a, nachAussen, K.MONDRADIUS) - (sg.offset + K.MONDRADIUS)) < 1e-6, 'äußerster Rand');
+});
+
 const TYPEN = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.webmanifest': 'application/manifest+json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.pdf': 'application/pdf', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8' };
 function server() {
   return new Promise((resolve) => {
@@ -175,9 +208,33 @@ test('Astronomie im Browser: 3D, Zeig mir, ohne WebGL, offline', { timeout: 1800
     assert.match(await page.textContent('#js-a-laenge'), /^12 h/);
     await page.click('#js-echt');
     assert.match(await page.textContent('#js-neigung-text'), /23,4° \(echt\)/);
+    // Reiter Mond: Finsternis 31.12.2028, Halbmond, flache Mondbahn, echter Maßstab
+    await page.click('#reiter-mond');
+    await page.waitForSelector('#mo-buehne canvas', { timeout: 30000 });
+    assert.strictEqual(await page.$$eval('.buehne canvas', (c) => c.length), 1, 'nur eine 3D-Fläche gleichzeitig');
+    await page.click('[data-zeig="finsternis"]');
+    assert.strictEqual(await page.textContent('#mo-zeit-text'), '31. Dezember 2028, 17:52 Uhr');
+    assert.match(await page.textContent('#mo-finsternis'), /Totale Mondfinsternis/);
+    assert.match(await page.textContent('#mo-erklaerung'), /von 17:16 bis 18:28 Uhr, am tiefsten um 17:52 Uhr.*16:10 Uhr/);
+    const mitte = await page.$eval('#mo-scheibe', (c) => Array.from(c.getContext('2d').getImageData(c.width / 2, c.height / 2, 1, 1).data));
+    assert.ok(mitte[0] > mitte[1] * 1.6 && mitte[0] > mitte[2] * 2, `Mond im Kernschatten kupferrot, nicht schwarz: ${mitte}`);
+    await page.click('[data-zeig="halbmond"]');
+    assert.match(await page.textContent('#mo-name'), /zunehmender Halbmond · (49|50|51) %/);
+    await page.$eval('#mo-zeit', (e) => { e.value = 1; e.dispatchEvent(new Event('input')); });
+    assert.match(await page.textContent('#mo-aufgabe'), /Halbmond!/);
+    await page.click('[data-zeig="warum"]');
+    assert.ok(await page.isHidden('#mo-finsternis'), 'echte Bahn: Vollmond ohne Kernschatten');
+    assert.match(await page.textContent('#mo-erklaerung'), /(über|unter) dem Erdschatten vorbei/);
+    await page.click('[data-bahn="flach"]');
+    assert.match(await page.textContent('#mo-finsternis'), /(Totale|Teilweise) Mondfinsternis/);
+    assert.ok(await page.isVisible('#mo-was-waere'));
+    await page.click('[data-bahn="echt"]');
+    await page.click('[data-masstab="echt"]');
+    assert.match(await page.textContent('#mo-hinweis'), /Echter Maßstab/);
+
     await page.click('#reiter-tag-nacht');
     await page.waitForSelector('#buehne canvas', { timeout: 30000 });
-    assert.strictEqual(await page.$$eval('canvas', (c) => c.length), 1, 'Jahreszeiten-Fläche wieder freigegeben');
+    assert.strictEqual(await page.$$eval('canvas', (c) => c.length), 1, 'Fläche der anderen Modelle wieder freigegeben');
 
     // offline: nach dem ersten Besuch aus dem Service Worker
     await page.evaluate(() => navigator.serviceWorker.ready);
@@ -203,6 +260,9 @@ test('Astronomie im Browser: 3D, Zeig mir, ohne WebGL, offline', { timeout: 1800
     await p2.click('#reiter-jahreszeiten');
     await p2.waitForSelector('#js-buehne svg.erde-svg');
     assert.match(await p2.textContent('#js-hinweis'), /einfache Zeichnung der Erdbahn/);
+    await p2.click('#reiter-mond');
+    await p2.waitForSelector('#mo-buehne.ohne-3d');
+    await p2.waitForFunction(() => document.querySelector('#mo-name').textContent.includes('%'));
     await ohne.close();
   } finally {
     await browser.close();

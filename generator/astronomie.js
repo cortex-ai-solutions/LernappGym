@@ -14,7 +14,7 @@ const VENDOR = [
   ['three/examples/jsm/controls/OrbitControls.js', 'addons/controls/OrbitControls.js'],
   ['astronomy-engine/esm/astronomy.js', 'astronomy.js'],
 ];
-const TEXTUREN = ['2k_earth_daymap.jpg', '2k_earth_nightmap.jpg', '2k_stars_milky_way.jpg', '2k_sun.jpg'];
+const TEXTUREN = ['2k_earth_daymap.jpg', '2k_earth_nightmap.jpg', '2k_stars_milky_way.jpg', '2k_sun.jpg', '2k_moon.jpg'];
 const IMPORT_MAP = {
   imports: { three: './vendor/three.module.js', 'three/addons/': './vendor/addons/', 'astronomy-engine': './vendor/astronomy.js' },
 };
@@ -43,7 +43,7 @@ function baueAstronomie({ docs, kopf, updateBanner }) {
   }).join('\n\n'));
   for (const t of TEXTUREN) kopiere(path.join(QUELLE, 'texturen', t), path.join(ziel, 'texturen', t));
 
-  const html = `${kopf({ titel: 'Astronomie – LERNWERK', prefix: '../', beschreibung: 'Tag und Nacht und die Jahreszeiten in 3D: Erde, Sonne und der Himmel über Suhl' })
+  const html = `${kopf({ titel: 'Astronomie – LERNWERK', prefix: '../', beschreibung: 'Tag und Nacht, Jahreszeiten, Mond und Erdschatten in 3D' })
     .replace('</head>', `<style>${fs.readFileSync(path.join(QUELLE, 'astro.css'), 'utf8')}</style>
 <script type="importmap">${JSON.stringify(IMPORT_MAP)}</script></head>`)}
 <body><div class="wrap astro">
@@ -124,9 +124,10 @@ function einzeldatei({ kopf }) {
     nacht: dataUri(path.join(QUELLE, 'texturen', '2k_earth_nightmap.jpg'), 'image/jpeg'),
     sterne: dataUri(path.join(QUELLE, 'texturen', '2k_stars_milky_way.jpg'), 'image/jpeg'),
     sonne: dataUri(path.join(QUELLE, 'texturen', '2k_sun.jpg'), 'image/jpeg'),
+    mond: dataUri(path.join(QUELLE, 'texturen', '2k_moon.jpg'), 'image/jpeg'),
   };
   const lizenzen = ['three', 'astronomy-engine'].map((p) => `${p} ${version(p)}`).join(', ');
-  const k = kopf({ titel: 'Astronomie – LERNWERK (Vorschau)', prefix: '../', beschreibung: 'Tag und Nacht und die Jahreszeiten in 3D' })
+  const k = kopf({ titel: 'Astronomie – LERNWERK (Vorschau)', prefix: '../', beschreibung: 'Tag und Nacht, Jahreszeiten, Mond und Erdschatten in 3D' })
     .replace(/url\(\.\.\/fonts\/([\w-]+\.woff2)\)/g, (_, f) => `url(${dataUri(path.join(ROOT, 'templates', 'fonts', f), 'font/woff2')})`)
     .replace(/<link rel="(manifest|icon|apple-touch-icon)"[^>]*>/g, '')
     .replace('</head>', `<style>${fs.readFileSync(path.join(QUELLE, 'astro.css'), 'utf8')}</style></head>`);

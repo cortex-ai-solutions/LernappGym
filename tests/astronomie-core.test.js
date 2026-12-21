@@ -154,6 +154,37 @@ test('Was wäre, wenn: bei echter Neigung wie die Bibliothek, ohne Neigung keine
   fast(K.lichtflaeche(30), 2, 1e-9, 'Lichtbündel bei 30°');
 });
 
+test('Mond: Schattengeometrie wie der geprüfte Baustein, Phasen, flache Mondbahn', async () => {
+  const K = await laden();
+  for (let i = 0; i < 80; i++) {
+    const d = new Date(Date.UTC(2027, 0, 1) + i * 4.567 * 864e5);
+    const a = K.erdschattenAmMond(d);
+    const l = K.mondLage(d);
+    const b = K.schattenGeometrie(l.mondKm, l.sonneKm);
+    for (const k of ['along', 'offset', 'kern', 'halb']) fast(b[k], a[k], 1, `${k} am ${d.toISOString()}`);
+    assert.strictEqual(b.art, a.art);
+    const s = b.senkrecht;
+    fast(s.x * b.achse.x + s.y * b.achse.y + s.z * b.achse.z, 0, 1e-6, 'senkrecht steht senkrecht zur Achse');
+  }
+  // Finsternis 31.12.2028 auch mit der allgemeinen Fassung total
+  const hp = K.naechsteMondfinsternis(K.ortszeit(2028, 12, 1)).hoehepunkt;
+  const l = K.mondLage(hp);
+  assert.strictEqual(K.schattenGeometrie(l.mondKm, l.sonneKm).art, 'total');
+  // Phasen
+  const halb = K.naechstePhase(new Date(Date.UTC(2027, 0, 1)), 90);
+  fast(K.mondPhase(halb).beleuchtet, 0.5, 0.02, 'Halbmond zur Hälfte beleuchtet');
+  assert.strictEqual(K.mondPhase(halb).name, 'zunehmender Halbmond');
+  assert.strictEqual(K.mondPhase(K.naechstePhase(halb, 180)).name, 'Vollmond');
+  assert.ok(K.mondPhase(K.naechstePhase(halb, 0)).beleuchtet < 0.01, 'Neumond dunkel');
+  // Mondbahn flach: jeder Vollmond 2027 im Kernschatten, echt keiner
+  const vm = K.vollmonde(K.ortszeit(2027, 1, 1), K.ortszeit(2028, 1, 1));
+  for (const d of vm) {
+    const x = K.mondLage(d);
+    assert.ok(['total', 'teilweise'].includes(K.schattenGeometrie(K.flach(x.mondKm), x.sonneKm).art), `flach: ${d.toISOString()} im Kernschatten`);
+    assert.ok(!['total', 'teilweise'].includes(K.schattenGeometrie(x.mondKm, x.sonneKm).art), `echt: ${d.toISOString()} vorbei`);
+  }
+});
+
 test('core importiert weder three.js noch view/', () => {
   const fs = require('fs');
   const ordner = path.join(__dirname, '..', 'astronomie', 'core');

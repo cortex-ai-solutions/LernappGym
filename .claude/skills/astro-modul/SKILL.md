@@ -39,7 +39,7 @@ bei Fachinhalten der Auftrag. Nach dem Probelauf mit dem Kind (Etappe 2) werden 
 ## Stand und Muster (ab 21.12.2026)
 
 - **Schwerpunkt Modell (Tobias):** zuerst Anschauen und gemeinsam Erklären, Quiz und Arbeitsblätter später.
-  Ein gemeinsames Modell mit Ansichten statt getrennter Module. Reihenfolge: Tag und Nacht (fertig), Jahreszeiten (fertig) und
+  Ein gemeinsames Modell mit Ansichten statt getrennter Module. Reihenfolge: Tag und Nacht, Jahreszeiten, Mond (alle fertig) –
   Äquator, Mond mit Phasen und Erdschatten, später Erdaufgang.
 - **Vorlage:** `module/tag-nacht.js` – Steuerung (Uhrzeit/Datum/Ort, Zeitraffer, „Zeig mir …“), `view/erde.js` (3D),
   `view/horizont.js` (SVG-Himmel), `view/erde-svg.js` (ohne WebGL), `view/geometrie.js` (Szenen-Geometrie ohne three, testbar).
@@ -122,3 +122,11 @@ häufigste Fehler).
   Flugmodus (Playwright offline); bestehende Tests laufen weiter (`npm test`, `npm run validate`).
 - Sichtprüfung mit Screenshots, Handy hochkant 390 × 844 und PC.
 - Eine Etappe umsetzen, testen, Screenshots zeigen, dann anhalten bis zur Freigabe.
+
+## Mond-Modell (Vorlage für Schatten und Maßstab)
+
+- `module/mond.js`, `view/mondsystem.js` (3D, Mond-Shader), `view/mondscheibe.js` (Canvas, gleiche Schattenrechnung),
+  `core/mond.js` (mondLage, schattenGeometrie, flach, mondPhase, naechstePhase).
+- Maßstab immer über `geometrie.js mondInSzene`: nahe der Schattenachse genau, sonst verkürzt. Der Test
+  „gleiche Finsternis in beiden Maßstäben“ muss grün bleiben. Schattenfarbe nur aus km-Werten von `core`.
+- Für den späteren Erdaufgang: `libration()` in core/mond.js ist da; die Mondlage nutzt noch keine Libration.

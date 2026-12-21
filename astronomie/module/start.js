@@ -3,6 +3,7 @@
 const MODELLE = [
   { id: 'tag-nacht', titel: '☀️ Tag und Nacht', lade: () => import('./tag-nacht.js') },
   { id: 'jahreszeiten', titel: '🌍 Jahreszeiten', lade: () => import('./jahreszeiten.js') },
+  { id: 'mond', titel: '🌙 Mond', lade: () => import('./mond.js') },
 ];
 
 // optionen: an die Modelle durchgereicht (z. B. texturen in der Einzeldatei)
