@@ -143,3 +143,14 @@ Die Eltern haben die erste Mathe-Klassenarbeit (Daten, große Zahlen, Runden, Gr
 - **Sprünge:** Nach rechts als Bogen über dem Strahl, zurück als Bogen darunter, wie im Schulbuch. Unter einem Rückwärtsbogen steht keine Beschriftung.
 - **Zeitstrahl:** Jahreszahlen ohne Leerzeichen (1950, nicht 1 950), nie über 2026 hinaus.
 - **Katze:** Album-Motiv Zahlenstrahl mit goldenem Pfeil.
+
+## 2026-12-21 – Fach Astronomie: Plan (Etappe 0)
+
+- **Auftrag:** `ASTRONOMIE_AUFTRAG.md` (unverändert abgelegt). Fünf interaktive 3D-Module als Zusatzangebot. Arbeit auf Branch `feature/astronomie`; `main` und die Live-Seite bleiben bis zur Abnahme unverändert. Handytests über eine Labor-Vorschau.
+- **Eigene Fachseite `docs/astronomie/`:** three.js lädt nur dort und erst beim Öffnen eines Moduls (`import()`). Die übrigen Fächer bleiben so schnell wie bisher.
+- **ES-Module mit Import-Map statt `generator/bundle.js`:** three r186 gibt es nur als ES-Modul, und der Projekt-Bundler kann keine externen Pakete. Die Import-Map zeigt auf lokale Kopien in `docs/astronomie/vendor/`, kein CDN. Der Bundler bleibt unverändert.
+- **Ordner:** `astronomie/core` (reine Funktionen, nur astronomy-engine, nie three), `astronomie/view`, `astronomie/module`; Inhalte im Projektmuster unter `content/astronomie/5/`; Tests als `tests/astronomie-*.test.js`, damit `npm test` sie mitnimmt.
+- **Offline:** Vendor-Dateien und 2k-Texturen kommen in den Vorab-Cache des Service Workers (etwa 3–4 MB), damit das Fach ohne vorheriges Öffnen offline läuft. Eine Einzel-HTML mit Data-URIs entfällt, weil LERNWERK immer über Pages bzw. PWA läuft.
+- **Skills:** threejs-fundamentals, -lighting, -textures, -shaders, -interaction, -performance (CloudAI-X/threejs-skills, MIT, Stand 0e18186) nach `.claude/skills/` mit Lizenz. Vorher gelesen: reine Nachschlagetexte. Ihre Import-Maps zeigen auf jsdelivr; im Projekt gilt stattdessen `astro-modul` (lokale Dateien). Aaryan1524/Visualize wird nicht eingebaut.
+- **Katze:** je Modul ein eigenes Motiv (der Katzen-Test verlangt es), keine Sonnenbrille wegen des Sicherheitshinweises.
+- **Node/npm** laufen (v24.20.0 / 11.19.0), Bitdefender blockiert nicht mehr.

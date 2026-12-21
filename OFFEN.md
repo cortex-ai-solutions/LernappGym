@@ -17,3 +17,7 @@
 - [ ] **Deutsch-Test:** Wann ist der Test zur Tierbeschreibung, und welches Tier kam dran? Bewertet die Lehrerin mit einem eigenen Bogen? Dann die Checkliste auf dem Lösungsblatt daran anpassen
 - [ ] **Geschichte:** Lehrbuch „Anno new 1“ (Westermann) laut Leihschein. Testtermin Steinzeit? Kommen Mittelsteinzeit oder Kupferzeit im Unterricht extra vor?
 - [ ] **Geschichte:** Lektionen 1–5 (frühere App) bei Bedarf ins Kartensystem überführen (Arbeitsblätter A–E, Katzenalbum). Bis dahin als eigene Karte verlinkt
+- [ ] **Astronomie (seit 21.12.2026):** Lehrplan Mensch-Natur-Technik Kl. 5 (Erprobungsfassung 2026) auf Bezüge prüfen, sonst `verifiziert: false`. Das Fach ist ein Zusatzangebot
+- [ ] **Astronomie:** Testseite je Modul folgt erst, wenn der 1-Seiten-Test im Projekt existiert (bisher nur Arbeitsblatt + Lösung)
+- [ ] **Astronomie:** Probelauf mit dem Kind nach Etappe 2 (Jahreszeiten), Rückmeldung in DECISIONS.md und Skill `astro-modul`
+- Ideen für später (nicht Teil des Auftrags): Planetensystem, Gezeiten, Sternbilder

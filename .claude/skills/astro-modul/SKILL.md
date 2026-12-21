@@ -1,0 +1,102 @@
+---
+name: astro-modul
+description: "Aufbau, fachliche Regeln und Testpflicht für ein 3D-Modul im LERNWERK-Fach Astronomie (Klasse 5). Verwenden, bevor ein Astronomie-Modul neu angelegt, erweitert oder geprüft wird, etwa Tag und Nacht, Jahreszeiten, Mondphasen, Mondfinsternis, Erdaufgang oder spätere Module wie Planeten und Gezeiten."
+---
+
+# Astronomie-Modul in LERNWERK
+
+Grundlage ist `ASTRONOMIE_AUFTRAG.md` im Projektordner. Dieser Skill fasst den Auftrag (Abschnitte 5, 6, 8)
+und die Projektmuster zusammen. Bei Technik und Gestaltung gilt das Projekt (`CLAUDE.md`, `DECISIONS.md`),
+bei Fachinhalten der Auftrag. Nach dem Probelauf mit dem Kind (Etappe 2) werden die Rückmeldungen hier ergänzt.
+
+## Technik im Projekt
+
+- **Bibliotheken fest eingetragen:** `three` 0.186.x (nur `WebGLRenderer`), `astronomy-engine` 2.1.19.
+- **Keine CDN-Aufrufe.** Die threejs-Skills zeigen Import-Maps auf jsdelivr. Hier zeigt die Import-Map immer auf lokale
+  Kopien unter `docs/astronomie/vendor/`, die `npm run web` aus `node_modules` kopiert. Kein Tracking, keine Standortabfrage.
+- **ES-Module.** Quellcode unter `astronomie/` (eigene `package.json` mit `"type":"module"`). Der Projekt-Bundler
+  `generator/bundle.js` bleibt unverändert, er kann keine externen Pakete.
+- **Ordner:**
+  - `astronomie/core/` – reine Funktionen in echten Kilometern, nur `astronomy-engine`. **Darf nichts aus `view/`
+    importieren und nie three.js.** Jede Anzeige und jede Quizlösung stammt von hier.
+  - `astronomie/view/` – Szene, Kamera, Shader, Himmelsansicht (three.js).
+  - `astronomie/module/<modul>.js` – Ablauf, Regler, Mission eines Moduls.
+  - `content/astronomie/5/<modul>.yaml` – Texte, Merke, Fragen im Projektschema (`schema/content.schema.json`).
+  - Tests: `tests/astronomie-*.test.js` (laden `core` per `import()`), damit `npm test` sie findet.
+- **Koordinaten:** astronomy-engine rechnet rechtshändig mit z nach Norden, three.js mit y nach oben.
+  Umrechnung an **genau einer Stelle**: `(x, y, z) → (x, z, -y)`.
+- **Zeit:** intern UTC; Anzeige mit `Intl.DateTimeFormat('de-DE', { timeZone: 'Europe/Berlin' })`.
+- **Laden:** Die Fachseite `docs/astronomie/` lädt three.js erst, wenn ein Modul geöffnet wird (`import()`).
+  Beim Verlassen Renderer, Geometrien, Materialien und Texturen freigeben (threejs-fundamentals, Cleanup).
+- **Leistung:** mindestens 30 Bilder/s auf einem Mittelklasse-Handy, `setPixelRatio(Math.min(devicePixelRatio, 2))`,
+  Schleife pausieren, wenn die Seite verborgen ist oder die 3D-Fläche nicht sichtbar ist.
+- **Ohne WebGL:** verständlicher Hinweis und eine einfache SVG-Darstellung mit denselben Werten aus `core/`.
+- **Texturen:** Solar System Scope 2k (CC BY 4.0). Quellenangabe sichtbar im Fach.
+- **Fortschritt:** im vorhandenen Lernstand (Sterne, XP, Lernprotokoll), damit Elternbericht und Lernkatze mitzählen.
+  Jedes Modul braucht ein eigenes Katzen-Motiv in `templates/katze.js` (der Katzen-Test verlangt es).
+  Keine Sonnenbrille als Requisit, sie widerspricht dem Sicherheitshinweis.
+
+## Ablauf jedes Moduls (5 bis 8 Minuten)
+
+1. **Vermuten:** eine Frage, noch ohne Auflösung. Eine falsche Vermutung kostet **keine Herzen**.
+2. **Ausprobieren:** freie Bedienung mit einer kleinen Mission.
+3. **Verstehen:** 3 bis 5 kurze Schritte mit geführter Kamera.
+4. **Zeigen, was du kannst:** 3 Fragen, mindestens eine wird durch Einstellen des Modells gelöst (Aufgabentyp `modell`).
+
+Leitgedanke: dasselbe Ereignis **aus zwei Blickwinkeln zugleich**, aus dem Weltall und vom eigenen Standort aus.
+
+## Bedienung und Gestaltung
+
+- Kurze Sätze, höchstens zwei je Schritt. Fachwort erst zeigen, dann erklären.
+- Höchstens drei Regler gleichzeitig, Bedienflächen mindestens 48 px, Regler per Tastatur bedienbar.
+- Ziehen dreht, zwei Finger zoomen, Knopf „Zurück zur Startansicht“ immer sichtbar.
+- Die Seite bleibt trotz 3D-Fläche scrollbar (`touch-action` bewusst setzen).
+- Zeitraffer anhaltbar; `prefers-reduced-motion` beachten.
+- Information nie nur über Farbe.
+- Wo es um Sonnenbeobachtung geht: **„Nie ohne geprüfte Sonnenfinsternisbrille in die Sonne schauen.“**
+- Standard-Maßstab „Gut sichtbar“ mit dem Hinweis **„Größen und Abstände sind nicht maßstäblich“**, Schalter für den
+  echten Maßstab.
+
+## Fachliche Regeln (verbindlich)
+
+**Jahreszeiten**
+- Ursache: **Neigung** der Erdachse (rund 23,4°) plus **Umlauf** um die Sonne. Die Drehung macht Tag und Nacht.
+- Die Achse zeigt das ganze Jahr in dieselbe Richtung, sie wackelt oder kippt im Modell nicht.
+- Zwei Wirkungen: Sonne steht höher (gleiches Licht auf kleinerer Fläche) und der Tag ist länger.
+- Irrtum „Sommer, weil näher an der Sonne“ ausdrücklich widerlegen: sonnennächster Punkt Anfang Januar.
+- Südhalbkugel umgekehrt.
+- Äquator: Tag immer rund 12 h, Mittagssonne immer hoch (etwa 66° bis 90°), darum kein Sommer und Winter wie bei uns.
+  Nicht behaupten, dort ändere sich gar nichts (Sonnenstand schwankt, Regen- und Trockenzeiten).
+- „Was wäre, wenn …“ bei verstellter Achse darf vereinfacht geometrisch rechnen; bei echter Neigung gelten die Werte der Bibliothek.
+
+**Mondphasen und Mondfinsternis**
+- Phasen entstehen durch den Blickwinkel auf die beleuchtete Hälfte, **nicht** durch den Erdschatten.
+- Finsternis nur bei Vollmond und nur nahe der Erdbahnebene (Mondbahn rund 5° geneigt), darum nicht jeden Monat.
+- Im Kernschatten meist kupferrot, nicht schwarz (Lufthülle lenkt rotes Licht in den Schatten).
+
+**Erdaufgang**
+- Vom Mondboden geht die Erde **nicht** auf und unter wie bei uns die Sonne (gebundene Rotation).
+- Raumschiff in 110 km Höhe: echter Erdaufgang etwa alle 2 Stunden. Mondvorderseite: Erde fast an derselben Stelle,
+  dreht sich, zeigt Phasen. Mondrand: Erde hebt und senkt sich über Tage um den Horizont (Libration, `A.Libration`).
+- Rückseite: Erde nie zu sehen. Erde am Mondhimmel fast viermal so breit wie der Mond bei uns.
+
+**Maßstab**
+- Im echten Maßstab passen rund 30 Erden zwischen Erde und Mond.
+- **Schatten nie aus der vergrößerten Szene ableiten**, auch nicht mit der Shadow-Map von three.js. Immer in `core/` mit
+  echten Kilometern rechnen und nur das Ergebnis darstellen. Art und Zeiten einer Finsternis immer aus `SearchLunarEclipse`.
+
+## Geprüfte Rechenbausteine
+
+Stehen in `ASTRONOMIE_AUFTRAG.md`, Abschnitt 7 (`subsolar`, Erdschatten am Ort des Mondes). Ohne Begründung in
+`DECISIONS.md` nicht ändern. Texturausrichtung immer an einem bekannten Ort prüfen (Versatz um 90° oder 180° ist der
+häufigste Fehler).
+
+## Testpflicht
+
+- Werte aus der Bibliothek gegen die Tabellen in Abschnitt 8 des Auftrags (Toleranz 0,03 h, 0,2°, 2 Minuten).
+  Weicht ein Sollwert ab: melden, nicht still anpassen. Drei Werte zusätzlich mit unabhängiger Quelle abgleichen.
+- Automatisch: Achsrichtung über ein Jahr gleich (< 0,1°); bei `subsolar()` Sonnenhöhe ≥ 89,9°; „Gut sichtbar“ und
+  „Echter Maßstab“ ergeben dieselbe Finsternis; jede Quizlösung stimmt mit `core/` überein; kein Netzwerkzugriff im
+  Flugmodus (Playwright offline); bestehende Tests laufen weiter (`npm test`, `npm run validate`).
+- Sichtprüfung mit Screenshots, Handy hochkant 390 × 844 und PC.
+- Eine Etappe umsetzen, testen, Screenshots zeigen, dann anhalten bis zur Freigabe.

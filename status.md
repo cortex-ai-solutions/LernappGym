@@ -4,7 +4,7 @@
 ## Meta
 id: lernapp-gym-1793297694589
 status: dev
-lastUpdate: 2026-12-14
+lastUpdate: 2026-12-21
 monthlyRevenue: 0
 monthlyRunningCost: 0
 
@@ -29,6 +29,8 @@ monthlyRunningCost: 0
 - [x] Geschichte im Kartensystem: „Steinzeit und Metallzeit“ (Lehrplan LB II) mit Thüringen-Bezug und Steinzeit-Katze; Lektionen 1–5 als eigene Karte
 - [x] Neues Thema „Rechenregeln und Klammern“ (links nach rechts, Punkt vor Strich, Klammern) mit Arbeitsblättern A–G in steigender Schwierigkeit, Rechenweg auf der Lösung
 - [x] Neues Thema Zahlenstrahl (Lehrbuch 1.5) mit Blättern A–E in steigender Schwierigkeit: ablesen, Einteilung finden, eintragen, große Zahlen, zwischen den Strichen, runden, Sprünge, Zeitstrahl
+- [x] Astronomie Etappe 0: Bestand, Plan, Skills (Branch feature/astronomie, ASTRONOMIE_AUFTRAG.md)
+- [ ] Astronomie Etappe 1: core/ mit allen Tests, noch ohne 3D (wartet auf Freigabe)
 - [ ] Neues Thema Maßstab (Lehrbuch 1.10)
 - [ ] Deutsch: nächstes Thema (Vorgangsbeschreibung, Meinung begründen oder Sachtext) mit den Eltern abstimmen
 - [ ] 1-Seiten-Test + Lösung mit Seitenlängenprüfung
