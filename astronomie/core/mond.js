@@ -72,6 +72,15 @@ export function mondLage(date) {
   };
 }
 
+// Normale der Mondbahnebene in diesem Augenblick (Einheitsvektor, Ekliptik, zeigt nach Norden)
+export function mondbahnNormale(date) {
+  const z = A.GeoMoonState(A.MakeTime(date));
+  const p = ecl(new A.Vector(z.x, z.y, z.z, z.t)), v = ecl(new A.Vector(z.vx, z.vy, z.vz, z.t));
+  const n = { x: p.y * v.z - p.z * v.y, y: p.z * v.x - p.x * v.z, z: p.x * v.y - p.y * v.x };
+  const l = Math.hypot(n.x, n.y, n.z);
+  return { x: n.x / l, y: n.y / l, z: n.z / l };
+}
+
 // Mond flach in die Erdbahnebene gelegt (Schalter „Mondbahn flach“ – was wäre, wenn sie nicht geneigt wäre)
 export function flach(mondKm) {
   const r = Math.hypot(mondKm.x, mondKm.y, mondKm.z), w = Math.hypot(mondKm.x, mondKm.y);

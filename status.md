@@ -4,7 +4,7 @@
 ## Meta
 id: lernapp-gym-1793297694589
 status: dev
-lastUpdate: 2026-12-21
+lastUpdate: 2026-12-22
 monthlyRevenue: 0
 monthlyRunningCost: 0
 
@@ -36,6 +36,8 @@ monthlyRunningCost: 0
 - [x] Astronomie Schritt 3: Jahreszeiten und Äquator (Erdbahn in 3D mit fester Achse, Vergleich Suhl ↔ Äquator/Sydney/Nordkap, Lichtbündel, Jahreskurve, „Was wäre, wenn“-Achsneigung), Labor-Vorschau aktualisiert
 - [x] Astronomie Schritt 4: Mond mit Umlauf, Phasen und Erdschatten (von oben/von der Seite, Mondscheibe mit kupferrotem Kernschatten, Mondbahn flach/geneigt, echter Maßstab, Finsternis 31.12.2028), Labor aktualisiert
 - [x] Astronomie veröffentlicht (21.12.2026, auf Wunsch von Tobias): Tag und Nacht, Jahreszeiten, Mond unter /astronomie/
+- [x] Astronomie Mond: Mondbahn ohne Wölbung (ebene Bahn), Bild bleibt am Handy beim Scrollen stehen, Mondbahn-Schalter zeigt die Wirkung sofort (22.12.2026)
+- [x] Astronomie Tag und Nacht: Sonne auf Höhe der Erde, dafür Erdachse geneigt, wie in den anderen Modellen (22.12.2026)
 - [ ] Astronomie: Probelauf mit der Tochter auswerten
 - [ ] Astronomie später: Erdaufgang vom Mond, Quiz und Arbeitsblätter
 - [ ] Neues Thema Maßstab (Lehrbuch 1.10)
@@ -58,7 +60,7 @@ Fächer: Mathematik (11 Themen), Deutsch (1 Thema), Geschichte (Steinzeit + Lekt
 Repo: https://github.com/cortex-ai-solutions/LernappGym
 URL: https://cortex-ai-solutions.github.io/LernappGym/
 Mathe-Themen: 11 (Kl. 5, Lehrplan 2.1.1, 2.1.2, 2.1.3, 2.1.5)
-Tests: 77 (Astronomie: Sollwerte des Rechenkerns, Erdbahn, Mondschatten und Was-wäre-wenn gegen die Bibliothek, gleiche Finsternis in beiden Maßstäben, Texturausrichtung, Erddrehung und Erdlage auf der Bahn gegen den Sonnenstand, Browser mit beiden Modellen/offline/ohne WebGL, Einzeldatei; Zahlenstrahl aus dem Strahl nachgerechnet über 1000 Seeds, Rechenregeln mit eigenem Rechner über 1000 Seeds, Deutsch und Steinzeit je 1000 Seeds und am Handy durchgespielt, Römische Zahlen 1–3 999 und 1000 Seeds je Generator, Klassenarbeit über alle 511 Auswahlen, Notenschlüssel der Schule, Bewerten am PC mit Code, Katzen-Motive und Belohnungscodes, 10 mit je 1000 Zufalls-Seeds, PDF-Test, Mobil-/Offline-Test, Update-Test, Elternbericht über zwei Geräte)
+Tests: 78 (Astronomie: Sollwerte des Rechenkerns, Erdbahn, Mondschatten und Was-wäre-wenn gegen die Bibliothek, gleiche Finsternis in beiden Maßstäben, Texturausrichtung, Erddrehung und Erdlage auf der Bahn gegen den Sonnenstand, Browser mit beiden Modellen/offline/ohne WebGL, Einzeldatei; Zahlenstrahl aus dem Strahl nachgerechnet über 1000 Seeds, Rechenregeln mit eigenem Rechner über 1000 Seeds, Deutsch und Steinzeit je 1000 Seeds und am Handy durchgespielt, Römische Zahlen 1–3 999 und 1000 Seeds je Generator, Klassenarbeit über alle 511 Auswahlen, Notenschlüssel der Schule, Bewerten am PC mit Code, Katzen-Motive und Belohnungscodes, 10 mit je 1000 Zufalls-Seeds, PDF-Test, Mobil-/Offline-Test, Update-Test, Elternbericht über zwei Geräte)
 Mathe-App: https://cortex-ai-solutions.github.io/LernappGym/mathe/
 
 ## Notizen

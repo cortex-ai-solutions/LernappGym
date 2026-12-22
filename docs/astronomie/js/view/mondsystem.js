@@ -62,7 +62,7 @@ function kegel(r0, r1, h) {
   return g;
 }
 
-// labels: { sonne, erde, mond, schatten }
+// labels: { sonne, erde, mond, schatten, ebene }
 export async function erstelleMondsystem(buehne, { texturen, labels }) {
   const renderer = new THREE.WebGLRenderer({ antialias: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -96,8 +96,17 @@ export async function erstelleMondsystem(buehne, { texturen, labels }) {
   kernKegel.renderOrder = 2; halbKegel.renderOrder = 1;
   scene.add(kernKegel, halbKegel);
 
-  const bahn = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineDashedMaterial({ color: 0xc8d4e0, dashSize: 0.3, gapSize: 0.2, transparent: true, opacity: 0.6 }));
+  const bahn = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineDashedMaterial({ color: 0xc8d4e0, dashSize: 0.3, gapSize: 0.2, transparent: true, opacity: 0.9 }));
   scene.add(bahn);
+
+  // Ebene der Erdbahn als zarte Scheibe: daran sieht man, ob die Mondbahn geneigt ist oder flach liegt
+  const ebene = new THREE.Group();
+  const scheibe = new THREE.Mesh(new THREE.CircleGeometry(1, 96), new THREE.MeshBasicMaterial({ color: 0xe8c97d, transparent: true, opacity: 0.1, depthWrite: false, side: THREE.DoubleSide }));
+  const rand = new THREE.Mesh(new THREE.RingGeometry(0.992, 1, 128), new THREE.MeshBasicMaterial({ color: 0xe8c97d, transparent: true, opacity: 0.45, depthWrite: false, side: THREE.DoubleSide }));
+  ebene.add(scheibe, rand);
+  ebene.rotation.x = -Math.PI / 2;
+  ebene.visible = false;
+  scene.add(ebene);
 
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true;
@@ -105,13 +114,14 @@ export async function erstelleMondsystem(buehne, { texturen, labels }) {
   controls.minDistance = 2;
   controls.maxDistance = 600;
 
-  let dirty = true, aktiv = true, ansicht = 'oben', R = 8, unberuehrt = true;
+  let dirty = true, aktiv = true, ansicht = 'oben', R = 10, unberuehrt = true;
   const s = new THREE.Vector3(1, 0, 0), a = new THREE.Vector3(-1, 0, 0);
   controls.addEventListener('change', () => { dirty = true; });
   controls.addEventListener('start', () => { unberuehrt = false; });
 
   function kamera() {
-    const d = R * (ansicht === 'oben' ? 2.6 : 3.1);
+    const d = R * (ansicht === 'oben' ? (camera.aspect > 1.1 ? 3.8 : 2.9) : 2.45);
+    ebene.visible = ansicht === 'seite';
     if (ansicht === 'oben') {
       // von oben, die Sonne oben im Bild
       camera.position.copy(Y).multiplyScalar(d).add(a.clone().multiplyScalar(d * 0.02));
@@ -143,6 +153,7 @@ export async function erstelleMondsystem(buehne, { texturen, labels }) {
 
   // Schilder im Bild über bzw. unter dem Objekt, aus jeder Blickrichtung (Bild-oben = Kamera-y in der Welt)
   const bildOben = new THREE.Vector3(), bildRechts = new THREE.Vector3();
+  const bildVorn = () => camera.position.clone().setY(0).normalize();
   function beschriften() {
     bildOben.set(0, 1, 0).applyQuaternion(camera.quaternion);
     bildRechts.set(1, 0, 0).applyQuaternion(camera.quaternion);
@@ -151,8 +162,10 @@ export async function erstelleMondsystem(buehne, { texturen, labels }) {
     hefteSchild(labels.erde, new THREE.Vector3().addScaledVector(bildOben, 1.3 + masz), camera, buehne);
     hefteSchild(labels.mond, mond.position.clone().addScaledVector(bildOben, 0.4 + masz), camera, buehne);
     // Schattenschild seitlich neben dem Kegel, auf halbem Weg zum Mond (bei Vollmond sonst über dem Mondschild)
-    const seitlich = bildRechts.clone().sub(a.clone().multiplyScalar(bildRechts.dot(a))).normalize();
-    hefteSchild(labels.schatten, a.clone().multiplyScalar(R * 0.45).addScaledVector(seitlich, 1.6 + masz), camera, buehne);
+    const seitlich = (ansicht === 'oben' ? bildRechts : bildOben).clone().sub(a.clone().multiplyScalar((ansicht === 'oben' ? bildRechts : bildOben).dot(a))).normalize();
+    if (ebene.visible) hefteSchild(labels.ebene, bildVorn().multiplyScalar(R * 1.12).addScaledVector(bildOben, -masz), camera, buehne);
+    else labels.ebene.hidden = true;
+    hefteSchild(labels.schatten, a.clone().multiplyScalar(R * (ansicht === 'oben' ? 0.45 : 0.75)).addScaledVector(seitlich, (ansicht === 'oben' ? 1 : -1) * (1.6 + masz)), camera, buehne);
   }
   function bild() {
     if (controls.update()) dirty = true;
@@ -187,7 +200,7 @@ export async function erstelleMondsystem(buehne, { texturen, labels }) {
       mondUniforms.kern.value = schatten.kern;
       mondUniforms.halb.value = schatten.halb;
       mondUniforms.hinter.value = schatten.along > 0 ? 1 : 0;
-      sonne.position.copy(s).multiplyScalar(R * 1.45 + 2);
+      sonne.position.copy(s).multiplyScalar(R * 1.2 + 2);
       // Kegel: an der Erde 1,01 Erdradien, am Mondabstand R die echten Radien
       const lang = R * 1.3;
       for (const [netz, rKm] of [[kernKegel, k.kern], [halbKegel, k.halb]]) {
@@ -196,11 +209,13 @@ export async function erstelleMondsystem(buehne, { texturen, labels }) {
         netz.geometry = kegel(1.01, r1, lang);
         netz.quaternion.setFromUnitVectors(Y, a);
       }
-      if (bahnPunkte) {
-        bahn.geometry.dispose();
-        bahn.geometry = new THREE.BufferGeometry().setFromPoints(bahnPunkte.map(v3));
-        bahn.computeLineDistances();
+      bahn.geometry.dispose();
+      bahn.geometry = new THREE.BufferGeometry().setFromPoints(bahnPunkte.map(v3));
+      bahn.computeLineDistances();
+      if (massstabNeu || !ebene.userData.R) {
         bahn.material.dashSize = R * 0.04; bahn.material.gapSize = R * 0.025;
+        ebene.scale.setScalar(R * 1.12);
+        ebene.userData.R = R;
       }
       if (massstabNeu && unberuehrt) kamera();
       dirty = true;

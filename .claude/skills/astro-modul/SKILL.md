@@ -43,7 +43,8 @@ bei Fachinhalten der Auftrag. Nach dem Probelauf mit dem Kind (Etappe 2) werden 
   Äquator, Mond mit Phasen und Erdschatten, später Erdaufgang.
 - **Vorlage:** `module/tag-nacht.js` – Steuerung (Uhrzeit/Datum/Ort, Zeitraffer, „Zeig mir …“), `view/erde.js` (3D),
   `view/horizont.js` (SVG-Himmel), `view/erde-svg.js` (ohne WebGL), `view/geometrie.js` (Szenen-Geometrie ohne three, testbar).
-- **Szene:** Norden = +y, Sonne fest auf +x, Erde dreht sich um y (`erdDrehung(subsolar)`). Licht im Shader aus der Sonnenrichtung.
+- **Szene:** in allen Modellen x-z = Ebene der Erdbahn, Sonne auf Höhe der Erde, Erdachse 23,4° geneigt (nie senkrechte Achse mit
+  auf- und absteigender Sonne). „Tag und Nacht“: Sonne fest rechts (`geometrie.js sonneRechts`). Licht im Shader aus der Sonnenrichtung.
 - **Bauen:** `npm run web` (alles, mit Service Worker), schnell `node generator/astronomie.js`,
   Labor-Einzeldatei `node generator/astronomie.js --einzeln`, hochladen mit
   `python Labor/labor.py hochladen "Lernapp Gym/astronomie"`. Neue import/export-Formen erst im Umwandler
@@ -127,6 +128,10 @@ häufigste Fehler).
 
 - `module/mond.js`, `view/mondsystem.js` (3D, Mond-Shader), `view/mondscheibe.js` (Canvas, gleiche Schattenrechnung),
   `core/mond.js` (mondLage, schattenGeometrie, flach, mondPhase, naechstePhase).
-- Maßstab immer über `geometrie.js mondInSzene`: nahe der Schattenachse genau, sonst verkürzt. Der Test
-  „gleiche Finsternis in beiden Maßstäben“ muss grün bleiben. Schattenfarbe nur aus km-Werten von `core`.
+- Maßstab immer über `geometrie.js mondInSzene`: Die Bahn ist immer eine Ebene durch die Erdmitte. In „Gut sichtbar“ ist sie
+  als Ganzes steiler gezeichnet (rund 33° statt 5°, steht im Hinweistext), weil der Abstand verkürzt ist; so stimmt der Abstand
+  zum Schatten. Nie einzelne Bahnstücke verzerren (gab bis 22.12.2026 eine sichtbare Beule bei Vollmond). Linie: `bahnLinie`,
+  flach/geneigt: `neigeBahn`. Die Tests „gleiche Finsternis in beiden Maßstäben“ und „eben, ohne Wölbung“ müssen grün bleiben.
+- Handy: Das 3D-Bild bleibt beim Scrollen oben stehen (`position: sticky`), Schalter liegen darunter, Mondscheibe klein im Bild,
+  Statuszeile im Bild. Ein Schalter führt selbst in die Ansicht, in der man seine Wirkung sieht. Schattenfarbe nur aus km-Werten von `core`.
 - Für den späteren Erdaufgang: `libration()` in core/mond.js ist da; die Mondlage nutzt noch keine Libration.

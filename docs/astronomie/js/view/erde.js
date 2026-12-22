@@ -1,16 +1,16 @@
-// Die Erde aus dem All (three.js, WebGLRenderer). Die Sonne steht fest auf der rechten Seite, die Erde dreht sich.
-// Tag- und Nachtseite kommen aus dem Zenitpunkt der Sonne (core/sonne.js subsolar), nie aus einem Licht der Szene.
+// Die Erde aus dem All (three.js, WebGLRenderer). Die Sonne steht fest rechts auf Höhe der Erde (Ebene der Erdbahn),
+// die Erde dreht sich um ihre geneigte Achse. Lage aus geometrie.js sonneRechts, nie aus einem Licht der Szene.
 // Größen und Abstände sind nicht maßstäblich.
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { erdfest, sonnenRichtung, erdDrehung } from './geometrie.js';
+import { erdfest } from './geometrie.js';
 import { baueErde, sonnenKugel, ladeTexturen, entsorgeSzene, hefteSchild } from './erdmaterial.js';
 
 const SONNE_ABSTAND = 3.6;
 const FOV = 40;
 const LINKS = -1.25; // linker Bildrand (Erde mit etwas Luft)
 // Startansicht: schräg von vorn oben; vorn liegt die Morgenseite, dort geht für Suhl die Sonne auf
-const START_RICHTUNG = new THREE.Vector3(0.12, 0.3, 1).normalize();
+const START_RICHTUNG = new THREE.Vector3(0.12, 0.16, 1).normalize();
 
 // buehne: Element, in das die Zeichenfläche kommt. labels: { ort, tag, nacht, sonne } (HTML-Elemente zum Positionieren)
 export async function erstelleErde(buehne, { texturen, labels }) {
@@ -73,8 +73,7 @@ export async function erstelleErde(buehne, { texturen, labels }) {
     const tanV = Math.tan((FOV / 2) * Math.PI / 180), tanH = tanV * camera.aspect;
     const rechts = SONNE_ABSTAND + (camera.aspect > 1 ? 0.75 : 0);
     const halbeBreite = (rechts - LINKS) / 2, mitteX = (rechts + LINKS) / 2;
-    // senkrecht: Erde mit Achse, im Juni/Dezember steht die Sonne bis zu 2 Einheiten über/unter der Mitte
-    startAbstand = Math.max(halbeBreite / tanH, 2.05 / tanV) * 1.04;
+    startAbstand = Math.max(halbeBreite / tanH, 1.65 / tanV) * 1.04; // senkrecht: Erde mit Achse
     camera.setViewOffset(b, h, (mitteX / (startAbstand * tanH)) * (b / 2), 0, b, h);
     camera.updateProjectionMatrix();
     if (unberuehrt && !folgen) aufStart();
@@ -87,6 +86,7 @@ export async function erstelleErde(buehne, { texturen, labels }) {
   // HTML-Beschriftungen an 3D-Punkte heften
   const zurKamera = new THREE.Vector3();
   const nadelWelt = new THREE.Vector3();
+  const achseWelt = new THREE.Vector3(0, 1, 0);
   const seite = (vorzeichen) => sonnenRichtungV.clone().multiplyScalar(0.62 * vorzeichen).add(zurKamera.clone().multiplyScalar(0.8)).normalize().multiplyScalar(0.62);
   function beschriften() {
     zurKamera.copy(camera.position).normalize();
@@ -101,7 +101,8 @@ export async function erstelleErde(buehne, { texturen, labels }) {
     if (folgen) {
       // mit dem Ort mitfliegen: Kamera schaut von schräg über dem Ort auf die Erde
       erde.nadel.getWorldPosition(nadelWelt);
-      camera.position.copy(nadelWelt).normalize().multiplyScalar(4.2).add(new THREE.Vector3(0, 0.9, 0));
+      camera.up.copy(achseWelt); // Norden im Bild oben
+      camera.position.copy(nadelWelt).normalize().multiplyScalar(4.2).addScaledVector(achseWelt, 0.9);
       camera.lookAt(0, 0, 0);
     } else if (controls.update()) dirty = true;
     if (!dirty && !folgen) return;
@@ -118,19 +119,22 @@ export async function erstelleErde(buehne, { texturen, labels }) {
   document.addEventListener('visibilitychange', schalten);
 
   return {
-    // zenit: subsolar(date), ort: { lat, lon }
-    zeige({ zenit, ort }) {
-      const s = sonnenRichtung(zenit);
+    // lage: sonneRechts(...), ort: { lat, lon }
+    zeige({ lage, ort }) {
+      const s = lage.sonne, R = lage.matrix;
       sonnenRichtungV.set(s.x, s.y, s.z);
+      achseWelt.set(lage.achse.x, lage.achse.y, lage.achse.z);
+      scene.backgroundRotation.y = lage.drehung;
       sonnenUniform.value.copy(sonnenRichtungV);
       sonne.position.copy(sonnenRichtungV).multiplyScalar(SONNE_ABSTAND);
-      strahlen.rotation.z = Math.atan2(s.y, s.x);
-      erde.dreh.rotation.y = erdDrehung(zenit);
+      erde.dreh.quaternion.setFromRotationMatrix(new THREE.Matrix4().set(
+        R[0][0], R[0][1], R[0][2], 0, R[1][0], R[1][1], R[1][2], 0, R[2][0], R[2][1], R[2][2], 0, 0, 0, 0, 1));
       erde.setzeNadel(erdfest(ort.lat, ort.lon));
       dirty = true;
     },
     startansicht() {
       folgen = false;
+      camera.up.set(0, 1, 0);
       controls.enabled = true;
       unberuehrt = true;
       aufStart();

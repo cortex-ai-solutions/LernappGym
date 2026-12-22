@@ -32,21 +32,27 @@ test('Erdtextur: erdfest() trifft dieselbe Stelle wie die UV-Koordinaten der thr
   }
 });
 
-test('Erddrehung: Licht auf dem Ort passt zum Sonnenstand aus core/', async () => {
+test('Tag und Nacht: Sonne auf Höhe der Erde, Achse 23,4° geneigt, Licht auf dem Ort passt zum Sonnenstand aus core/', async () => {
   const K = await modul('core/index.js');
   const G = await modul('view/geometrie.js');
+  const lageVon = (d) => { const e = K.erdeAufBahn(d); return G.sonneRechts(G.zuThree(K.achsrichtung(d)), G.zuThree({ x: -e.x / e.ae, y: -e.y / e.ae, z: -e.z / e.ae }), K.subsolar(d).lon); };
+  const licht0 = (d, lat, lon) => { const l = lageVon(d); return G.skalar(G.dreheMit(l.matrix, G.erdfest(lat, lon)), l.sonne); };
+  const grad = (x) => x * 180 / Math.PI;
   for (const id of ['suhl', 'aequator', 'nordkap', 'sydney']) {
     const o = K.ort(id);
     for (let i = 0; i < 40; i++) {
       const zeit = new Date(Date.UTC(2027, 0, 1) + i * 9.13 * 864e5 + i * 47 * 60000);
-      const zenit = K.subsolar(zeit);
-      const licht = G.skalar(G.drehe(G.erdfest(o.lat, o.lon), G.erdDrehung(zenit)), G.sonnenRichtung(zenit));
+      const l = lageVon(zeit);
+      assert.ok(l.sonne.x > 0.999999, 'Sonne rechts, weder höher noch tiefer als die Erde');
+      assert.ok(Math.abs(grad(Math.acos(l.achse.y)) - 23.44) < 0.02, 'Achse 23,4° gegen die Senkrechte geneigt');
+      assert.ok(Math.abs(grad(Math.asin(G.skalar(l.achse, l.sonne))) - K.subsolar(zeit).lat) < 0.02, 'Winkel Sonne – Äquator wie in der Bibliothek');
+      const licht = licht0(zeit, o.lat, o.lon);
       const hoehe = K.sonnenstand(zeit, o, false).hoehe;
       assert.ok(Math.abs(licht - Math.sin(hoehe * Math.PI / 180)) < 0.01, `${id} ${zeit.toISOString()}: Licht ${licht.toFixed(3)}, Sonne ${hoehe.toFixed(1)}°`);
     }
   }
   // Sichtprüfung aus dem Auftrag als Rechnung: 21.12. 12 Uhr Suhl hell, Nordpol dunkel; 21.06. Nordpol hell
-  const lichtAm = (date, lat, lon) => { const z = K.subsolar(date); return G.skalar(G.drehe(G.erdfest(lat, lon), G.erdDrehung(z)), G.sonnenRichtung(z)); };
+  const lichtAm = licht0;
   assert.ok(lichtAm(K.ortszeit(2026, 12, 21, 720), 50.61, 10.69) > 0, 'Suhl am 21.12. mittags im Licht');
   assert.ok(lichtAm(K.ortszeit(2026, 12, 21, 720), 90, 0) < 0, 'Nordpol am 21.12. dunkel');
   assert.ok(lichtAm(K.ortszeit(2027, 6, 21, 0), 90, 0) > 0, 'Nordpol am 21.06. auch um Mitternacht hell');
@@ -103,7 +109,7 @@ test('Mond-Szene: „Gut sichtbar“ und „Echter Maßstab“ ergeben dieselbe 
     const l = K.mondLage(d);
     const sg = K.schattenGeometrie(l.mondKm, l.sonneKm);
     const verhaeltnis = (gut) => {
-      const { pos } = G.mondInSzene(l.mondKm, sg.achse, gut);
+      const { pos } = G.mondInSzene(l.mondKm, K.mondbahnNormale(d), sg.achse, gut);
       const a = G.zuThree(sg.achse);
       const entlang = G.skalar(pos, a);
       const quer = Math.hypot(pos.x - a.x * entlang, pos.y - a.y * entlang, pos.z - a.z * entlang);
@@ -125,6 +131,48 @@ test('Mond-Szene: „Gut sichtbar“ und „Echter Maßstab“ ergeben dieselbe 
   assert.ok(Math.abs(mitte - sg.offset) < 1e-6, 'Punkt mitten auf der Scheibe = Abstand der Mondmitte');
   const nachAussen = { x: s.x / sg.offset, y: s.y / sg.offset, z: s.z / sg.offset };
   assert.ok(Math.abs(G.abstandZurAchse(s, a, nachAussen, K.MONDRADIUS) - (sg.offset + K.MONDRADIUS)) < 1e-6, 'äußerster Rand');
+});
+
+test('Mondbahn in der Szene: eben, geschlossen, ohne Wölbung – der Mond liegt auf der Linie und läuft nur vorwärts', async () => {
+  const K = await modul('core/index.js');
+  const G = await modul('view/geometrie.js');
+  const STUNDE = 36e5, start = Date.UTC(2028, 11, 1);
+  const laenge = (p) => Math.atan2(-p.z, p.x);
+  let vorher = null;
+  for (let h = 0; h < 24 * 60; h += 7) { // zwei Monate mit der Finsternis vom 31.12.2028
+    const d = new Date(start + h * STUNDE);
+    const l = K.mondLage(d);
+    const liste = [];
+    for (let i = -64; i <= 64; i++) liste.push({ t: i / 4, mondKm: K.mondLage(new Date(d.getTime() + i * 6 * STUNDE)).mondKm });
+    for (const anteil of [1, 0.4, 0]) for (const gut of [true, false]) {
+      const n = G.neigeBahn(l.mondKm, K.mondbahnNormale(d), anteil);
+      const sg = K.schattenGeometrie(n.mondKm, l.sonneKm);
+      const mond = G.mondInSzene(n.mondKm, n.normale, sg.achse, gut);
+      const linie = G.bahnLinie(liste, n.mondKm, n.normale, sg.achse, gut);
+      const fall = `${d.toISOString()} anteil ${anteil} gut ${gut}`;
+      // Ebene durch die Erdmitte mit der angezeigten Neigung
+      const neigung = G.bahnNeigung(n.normale, gut), waag = Math.hypot(n.normale.x, n.normale.y) || 1;
+      const norm = G.zuThree({ x: (n.normale.x / waag) * Math.sin(neigung), y: (n.normale.y / waag) * Math.sin(neigung), z: Math.cos(neigung) });
+      for (const p of [...linie, mond.pos]) assert.ok(Math.abs(G.skalar(p, norm)) < 1e-6 * mond.R, `${fall}: Punkt liegt neben der Bahnebene`);
+      // glatt: Abstand zur Erde ändert sich von Punkt zu Punkt kaum, Anfang = Ende
+      const r = linie.map((p) => Math.hypot(p.x, p.y, p.z));
+      for (let i = 1; i < r.length; i++) assert.ok(Math.abs(r[i] - r[i - 1]) < 0.004 * mond.R, `${fall}: Knick in der Bahn`);
+      assert.ok(Math.hypot(linie[0].x - linie[360].x, linie[0].y - linie[360].y, linie[0].z - linie[360].z) < 1e-3 * mond.R, `${fall}: Bahn nicht geschlossen`);
+      const naechster = Math.min(...linie.slice(1).map((b, i) => { // Abstand Mond – Linienstück
+        const a = linie[i], ab = { x: b.x - a.x, y: b.y - a.y, z: b.z - a.z }, am = { x: mond.pos.x - a.x, y: mond.pos.y - a.y, z: mond.pos.z - a.z };
+        const t = Math.max(0, Math.min(1, G.skalar(ab, am) / (G.skalar(ab, ab) || 1)));
+        return Math.hypot(am.x - ab.x * t, am.y - ab.y * t, am.z - ab.z * t);
+      }));
+      assert.ok(naechster < 0.05, `${fall}: Mond ${naechster} Erdradien neben der Linie`);
+      if (anteil === 1 && gut) {
+        if (vorher !== null) assert.ok(Math.sin(laenge(mond.pos) - vorher) > 0, `${fall}: Mond läuft rückwärts`);
+        vorher = laenge(mond.pos);
+      }
+    }
+  }
+  const l = K.mondLage(new Date(start));
+  const f = G.neigeBahn(l.mondKm, K.mondbahnNormale(new Date(start)), 0).mondKm, soll = K.flach(l.mondKm);
+  assert.ok(Math.hypot(f.x - soll.x, f.y - soll.y, f.z - soll.z) < 1e-3, 'Anteil 0 = flache Mondbahn aus core/');
 });
 
 const TYPEN = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.webmanifest': 'application/manifest+json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.pdf': 'application/pdf', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8' };
@@ -228,7 +276,20 @@ test('Astronomie im Browser: 3D, Zeig mir, ohne WebGL, offline', { timeout: 1800
     await page.click('[data-bahn="flach"]');
     assert.match(await page.textContent('#mo-finsternis'), /(Totale|Teilweise) Mondfinsternis/);
     assert.ok(await page.isVisible('#mo-was-waere'));
+    assert.match(await page.textContent('#mo-ansicht'), /Von oben/, 'Mondbahn-Schalter zeigt die Seitenansicht');
+    assert.match(await page.textContent('#mo-status'), /Mondfinsternis/);
+    // Handy: Das Bild bleibt stehen, solange man an den Schaltern darunter ist
+    for (const ziel of ['[data-bahn="echt"]', '#mo-zeit', '[data-zeig="finsternis"]', '#mo-erklaerung']) {
+      const sicht = await page.evaluate((z) => {
+        const e = document.querySelector(z);
+        e.scrollIntoView({ block: 'end' });
+        const b = document.querySelector('#mo-buehne').getBoundingClientRect(), r = e.getBoundingClientRect();
+        return { oben: b.top, unten: b.bottom, ziel: r.top, hoehe: innerHeight };
+      }, ziel);
+      assert.ok(sicht.oben >= -1 && sicht.unten <= sicht.ziel + 1 && sicht.ziel < sicht.hoehe, `${ziel}: Bild und Schalter zugleich sichtbar ${JSON.stringify(sicht)}`);
+    }
     await page.click('[data-bahn="echt"]');
+    assert.doesNotMatch(await page.textContent('#mo-status'), /(Totale|Teilweise) Mondfinsternis/);
     await page.click('[data-masstab="echt"]');
     assert.match(await page.textContent('#mo-hinweis'), /Echter Maßstab/);
 

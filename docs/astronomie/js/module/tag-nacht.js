@@ -2,8 +2,9 @@
 // Alle Zahlen kommen aus core/. three.js lädt erst hier, und nur wenn das Gerät WebGL kann.
 import {
   ORTE, ort as ortVon, ZEITZONE, ortszeit, uhrzeit, datumText, wanduhr, minutenAmTag, dauerText,
-  subsolar, sonnenstand, tagesdaten, sonnenbahn,
+  subsolar, achsrichtung, erdeAufBahn, sonnenstand, tagesdaten, sonnenbahn,
 } from '../core/index.js';
+import { zuThree, sonneRechts } from '../view/geometrie.js';
 import { erstelleHorizont, richtungsWort } from '../view/horizont.js';
 import { TEXTUREN, webglDa, wenigerBewegung } from './texturen.js';
 
@@ -31,7 +32,7 @@ const HTML = `
       <button class="buehne-knopf" id="startansicht" type="button">⟲ Startansicht</button>
       <p class="buehne-laden" id="laden">Die Erde wird geladen …</p>
     </div>
-    <p class="hinweis-klein" id="bedienhinweis">Ziehen dreht die Ansicht, zwei Finger zoomen. Größen und Abstände sind nicht maßstäblich.</p>
+    <p class="hinweis-klein" id="bedienhinweis">Ziehen dreht die Ansicht, zwei Finger zoomen. Die Erdachse ist um 23,4° geneigt, die Sonne steht hier immer rechts. Größen und Abstände sind nicht maßstäblich.</p>
   </figure>
   <figure class="ansicht">
     <figcaption class="ansicht-kopf" id="ort-titel"></figcaption>
@@ -114,11 +115,12 @@ export async function start(root, { texturen = TEXTUREN } = {}) {
     const o = ortVon(st.ortId);
     const k = kalender(st.jahr, st.tag);
     const zeit = ortszeit(k.jahr, k.monat, k.tag, st.minuten, ZEITZONE);
-    const zenit = subsolar(zeit);
+    const e = erdeAufBahn(zeit);
+    const lage = sonneRechts(zuThree(achsrichtung(zeit)), zuThree({ x: -e.x / e.ae, y: -e.y / e.ae, z: -e.z / e.ae }), subsolar(zeit).lon);
     const stand = sonnenstand(zeit, o);
     const { daten, bahn } = tageswerte(k, o);
 
-    erde?.zeige({ zenit, ort: o });
+    erde?.zeige({ lage, ort: o });
     horizont.zeige({ stand, bahn, lat: o.lat });
 
     $('uhr').value = st.minuten;
