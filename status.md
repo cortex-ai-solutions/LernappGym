@@ -38,6 +38,8 @@ monthlyRunningCost: 0
 - [x] Astronomie veröffentlicht (21.12.2026, auf Wunsch von Tobias): Tag und Nacht, Jahreszeiten, Mond unter /astronomie/
 - [x] Astronomie Mond: Mondbahn ohne Wölbung (ebene Bahn), Bild bleibt am Handy beim Scrollen stehen, Mondbahn-Schalter zeigt die Wirkung sofort (22.12.2026)
 - [x] Astronomie Tag und Nacht: Sonne auf Höhe der Erde, dafür Erdachse geneigt, wie in den anderen Modellen (22.12.2026)
+- [x] Astronomie: Browser-Test wartet auf den geladenen Mond (Prüflauf auf GitHub war am 22.12. deshalb rot, App nicht betroffen) (24.12.2026)
+- [ ] Astronomie Jahreszeiten: einfache Startansicht (Schalter Achse schief/gerade und Erde wandert/steht still, Baum in Suhl) und Taschenlampe als Labor-Vorschau bauen, heutige Ansicht hinter „Mehr entdecken“, dazu Versuch am Küchentisch (geplant 24.12.2026)
 - [ ] Astronomie: Probelauf mit der Tochter auswerten
 - [ ] Astronomie später: Erdaufgang vom Mond, Quiz und Arbeitsblätter
 - [ ] Neues Thema Maßstab (Lehrbuch 1.10)

@@ -258,8 +258,9 @@ test('Astronomie im Browser: 3D, Zeig mir, ohne WebGL, offline', { timeout: 1800
     assert.match(await page.textContent('#js-neigung-text'), /23,4° \(echt\)/);
     // Reiter Mond: Finsternis 31.12.2028, Halbmond, flache Mondbahn, echter Maßstab
     await page.click('#reiter-mond');
-    await page.waitForSelector('#mo-buehne canvas', { timeout: 30000 });
-    assert.strictEqual(await page.$$eval('.buehne canvas', (c) => c.length), 1, 'nur eine 3D-Fläche gleichzeitig');
+    // Das kleine Mondbild (#mo-mini) ist auch ein canvas und sofort da: erst weiter, wenn der Ladehinweis weg ist
+    await page.waitForSelector('#mo-laden', { state: 'detached', timeout: 30000 });
+    assert.strictEqual(await page.$$eval('.buehne canvas:not(.mond-mini)', (c) => c.length), 1, 'nur eine 3D-Fläche gleichzeitig');
     await page.click('[data-zeig="finsternis"]');
     assert.strictEqual(await page.textContent('#mo-zeit-text'), '31. Dezember 2028, 17:52 Uhr');
     assert.match(await page.textContent('#mo-finsternis'), /Totale Mondfinsternis/);
